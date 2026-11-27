@@ -145,6 +145,7 @@ v1 is vs Computer only, but the state model must let online vs Player (§2) reus
 - **Per-player state.** Each player's fleet and shots live in a separate `PlayerState`, not in one shared board.
 - **Per-player view.** A pure `viewFor(state, player)` returns only what that player may see: their own fleet, their own shots, hits and misses against them, and enemy ships once sunk. Scenes render this view, never the raw game state.
 - **Moves as actions.** Player moves are serializable actions defined as Zod schemas (`placeFleet`, `fire`) and applied by one pure `applyAction(state, action) → { state, result } | error`. The computer opponent submits its moves through the same path as the human.
+- **v1 game start.** In v1 the game is created from the `GameSetup` that Placement hands to Battle, so `fire` is the only action. `placeFleet` is added together with online play.
 
 ## 10. Tech stack
 

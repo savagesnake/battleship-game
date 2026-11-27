@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import type { GameState } from '../schemas/game';
+import type { PlacedShip } from '../schemas/ship';
+import { applyAction, createGame, hasShot, opponentOf, viewFor } from './game';
+
+// Fixed fleets so tests know exactly where ships are.
+const fleetA: PlacedShip[] = [
+  { name: 'Carrier', start: { row: 0, col: 0 }, orientation: 'horizontal' },
+  { name: 'Battleship', start: { row: 2, col: 0 }, orientation: 'horizontal' },
+  { name: 'Cruiser', start: { row: 4, col: 0 }, orientation: 'horizontal' },
+  { name: 'Submarine', start: { row: 6, col: 0 }, orientation: 'horizontal' },
+  { name: 'Destroyer', start: { row: 8, col: 0 }, orientation: 'horizontal' },
+];
+const fleetB: PlacedShip[] = fleetA.map((ship) => ({ ...ship, start: { row: ship.start.row, col: 5 } }));
+
+const newGame = (): GameState => createGame({ mode: 'vsComputer', playerFleet: fleetA, computerFleet: fleetB });
+
+const fire = (state: GameState, player: 'player1' | 'player2', row: number, col: number) =>
+  applyAction(state, { type: 'fire', player, coord: { row, col } });
+
+const mustFire = (state: GameState, player: 'player1' | 'player2', row: number, col: number): GameState => {
+  const result = fire(state, player, row, col);
+  if (!result.ok) throw new Error(`unexpected ${result.error}`);
+  return result.state;
+};
+
+describe('createGame', () => {
+  it('starts with the human (player1) to move, no shots and no winner', () => {
+    const state = newGame();
+    expect(state.turn).toBe('player1');
+    expect(state.winner).toBeNull();
+    expect(state.players.player1.shots).toEqual([]);
+    expect(state.players.player2.shots).toEqual([]);
+  });
+});
+
+describe('opponentOf', () => {
+  it('swaps players', () => {
+    expect(opponentOf('player1')).toBe('player2');
+    expect(opponentOf('player2')).toBe('player1');
+  });
+});
+
+describe('applyAction: turn order (SPEC §5.1)', () => {
+  it('passes the turn after a miss', () => {
+    const result = fire(newGame(), 'player1', 9, 9);
+    expect(result.ok && result.outcome.result).toBe('miss');
+    expect(result.ok && result.state.turn).toBe('player2');
+  });
+
+  it('passes the turn after a hit', () => {
+    const result = fire(newGame(), 'player1', 0, 5);
+    expect(result.ok && result.outcome.result).toBe('hit');
+    expect(result.ok && result.state.turn).toBe('player2');
+  });
+
+  it('alternates turns', () => {
+    let state = mustFire(newGame(), 'player1', 9, 9);
+    state = mustFire(state, 'player2', 9, 9);
+    expect(state.turn).toBe('player1');
+  });
+
+  it('rejects a shot out of turn', () => {
+    expect(fire(newGame(), 'player2', 0, 0)).toEqual({ ok: false, error: 'not-your-turn' });
+  });
+
+  it('rejects a repeat shot without using the turn', () => {
+    let state = mustFire(newGame(), 'player1', 3, 3);
+    state = mustFire(state, 'player2', 3, 3);
+    const before = structuredClone(state);
+    expect(fire(state, 'player1', 3, 3)).toEqual({ ok: false, error: 'already-shot' });
+    expect(state).toEqual(before);
+    expect(state.turn).toBe('player1');
+  });
+
+  it('records the shot on the shooter only', () => {
+    const state = mustFire(newGame(), 'player1', 0, 5);
+    expect(state.players.player1.shots).toEqual([{ coord: { row: 0, col: 5 }, result: 'hit' }]);
+    expect(state.players.player2.shots).toEqual([]);
+    expect(hasShot(state, 'player1', { row: 0, col: 5 })).toBe(true);
+    expect(hasShot(state, 'player2', { row: 0, col: 5 })).toBe(false);
+  });
+
+  it('never mutates the input state', () => {
+    const state = newGame();
+    const before = structuredClone(state);
+    mustFire(state, 'player1', 0, 5);
+    expect(state).toEqual(before);
+  });
+});
+
+describe('viewFor', () => {
+  it('shows own fleet and both sets of shots from that player’s side', () => {
+    let state = mustFire(newGame(), 'player1', 0, 5);
+    state = mustFire(state, 'player2', 9, 9);
+    const view = viewFor(state, 'player1');
+    expect(view.fleet).toEqual(fleetA);
+    expect(view.outgoingShots).toEqual([{ coord: { row: 0, col: 5 }, result: 'hit' }]);
+    expect(view.incomingShots).toEqual([{ coord: { row: 9, col: 9 }, result: 'miss' }]);
+  });
+
+  it('never exposes enemy ships that are not sunk', () => {
+    const state = mustFire(newGame(), 'player1', 0, 5); // one hit on the enemy Carrier
+    expect(viewFor(state, 'player1').sunkEnemyShips).toEqual([]);
+    // The only ships in the view are the player's own.
+    expect(viewFor(state, 'player1').fleet).toEqual(fleetA);
+  });
+
+  it('reveals an enemy ship once sunk', () => {
+    let state = newGame();
+    // Sink the enemy Destroyer at row 8, cols 5–6; player2 fires harmless misses in between.
+    state = mustFire(state, 'player1', 8, 5);
+    state = mustFire(state, 'player2', 9, 9);
+    state = mustFire(state, 'player1', 8, 6);
+    expect(viewFor(state, 'player1').sunkEnemyShips.map((s) => s.name)).toEqual(['Destroyer']);
+  });
+});
