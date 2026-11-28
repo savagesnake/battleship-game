@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { GameState } from '../schemas/game';
 import type { PlacedShip } from '../schemas/ship';
 import { applyAction, createGame, hasShot, opponentOf, viewFor } from './game';
+import { shipCells } from './fleet';
 
 // Fixed fleets so tests know exactly where ships are.
 const fleetA: PlacedShip[] = [
@@ -92,7 +93,7 @@ describe('applyAction: turn order (SPEC §5.1)', () => {
 describe('applyAction: shot results (SPEC §5.2)', () => {
   it('reports a miss', () => {
     const result = fire(newGame(), 'player1', 9, 9);
-    expect(result.ok && result.outcome).toEqual({ shooter: 'player1', coord: { row: 9, col: 9 }, result: 'miss' });
+    expect(result.ok && result.outcome).toEqual({ shooter: 'player1', coord: { row: 9, col: 9 }, result: 'miss', winner: null });
   });
 
   it('names the ship on a hit', () => {
@@ -103,6 +104,7 @@ describe('applyAction: shot results (SPEC §5.2)', () => {
       result: 'hit',
       ship: 'Cruiser',
       sunk: false,
+      winner: null,
     });
   });
 
@@ -147,5 +149,56 @@ describe('viewFor', () => {
     state = mustFire(state, 'player2', 9, 9);
     state = mustFire(state, 'player1', 8, 6);
     expect(viewFor(state, 'player1').sunkEnemyShips.map((s) => s.name)).toEqual(['Destroyer']);
+  });
+});
+
+/** player1 sinks every enemy ship except the ones named; player2 only fires misses at its own empty rows. */
+const playUntilSunk = (keepAfloat: string[] = []): GameState => {
+  let state = newGame();
+  const targets = fleetB.filter((ship) => !keepAfloat.includes(ship.name)).flatMap(shipCells);
+  // Human fleetA sits in cols 0–4 on even rows, so odd rows are safe misses for player2.
+  const safeMisses = Array.from({ length: 50 }, (_, i) => ({ row: (i % 5) * 2 + 1, col: Math.floor(i / 5) }));
+  targets.forEach((coord, i) => {
+    state = mustFire(state, 'player1', coord.row, coord.col);
+    const miss = safeMisses[i];
+    if (!state.winner && miss) state = mustFire(state, 'player2', miss.row, miss.col);
+  });
+  return state;
+};
+
+describe('applyAction: win condition (SPEC §5.3)', () => {
+  it('has no winner while any enemy ship is afloat', () => {
+    const state = playUntilSunk(['Destroyer']);
+    expect(state.winner).toBeNull();
+    expect(viewFor(state, 'player1').sunkEnemyShips).toHaveLength(4);
+  });
+
+  it('sets the winner on the shot that sinks the last ship', () => {
+    let state = playUntilSunk(['Destroyer']);
+    state = mustFire(state, 'player1', 8, 5);
+    state = mustFire(state, 'player2', 9, 9);
+    const last = fire(state, 'player1', 8, 6);
+    expect(last.ok && last.outcome).toMatchObject({ result: 'hit', ship: 'Destroyer', sunk: true, winner: 'player1' });
+    expect(last.ok && last.state.winner).toBe('player1');
+    expect(last.ok && last.state.turn).toBe('player1');
+  });
+
+  it('rejects every action after game over', () => {
+    const state = playUntilSunk();
+    expect(state.winner).toBe('player1');
+    expect(fire(state, 'player1', 9, 9)).toEqual({ ok: false, error: 'game-over' });
+    expect(fire(state, 'player2', 9, 9)).toEqual({ ok: false, error: 'game-over' });
+  });
+
+  it('lets the computer win too', () => {
+    let state = mustFire(newGame(), 'player1', 9, 9);
+    const humanCells = fleetA.flatMap(shipCells);
+    const safe = Array.from({ length: 40 }, (_, i) => ({ row: (i % 5) * 2 + 1, col: 5 + Math.floor(i / 5) }));
+    humanCells.forEach((coord, i) => {
+      state = mustFire(state, 'player2', coord.row, coord.col);
+      const miss = safe[i];
+      if (!state.winner && miss) state = mustFire(state, 'player1', miss.row, miss.col);
+    });
+    expect(state.winner).toBe('player2');
   });
 });

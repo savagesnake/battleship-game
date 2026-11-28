@@ -68,5 +68,6 @@ export const theme = {
   },
   timings: {
     aiDelayMs: 600,
+    gameOverDelayMs: 1200,
   },
 } as const;

@@ -4,14 +4,15 @@ import type { GameSetup } from '../schemas/gameSetup';
 import type { PlayerView } from '../schemas/playerView';
 import type { ShipName } from '../schemas/ship';
 import { shipCells } from './fleet';
-import { isSunk } from './sunk';
+import { allShipsSunk, isSunk } from './sunk';
 
 export type ActionError = 'not-your-turn' | 'already-shot' | 'game-over';
 
 /** What a shot did (SPEC §5.2): a miss, or a hit that names the ship and says whether it sank it. */
-export type ShotOutcome =
-  | { shooter: PlayerId; coord: Coord; result: 'miss' }
-  | { shooter: PlayerId; coord: Coord; result: 'hit'; ship: ShipName; sunk: boolean };
+export type ShotOutcome = { shooter: PlayerId; coord: Coord; winner: PlayerId | null } & (
+  | { result: 'miss' }
+  | { result: 'hit'; ship: ShipName; sunk: boolean }
+);
 
 export type ActionResult = { ok: true; state: GameState; outcome: ShotOutcome } | { ok: false; error: ActionError };
 
@@ -55,14 +56,18 @@ export function applyAction(state: GameState, action: Action): ActionResult {
   const shot = { coord: action.coord, result: hitShip ? 'hit' : 'miss' } as const;
 
   const shooterShots = [...state.players[shooter].shots, shot];
+  // Sinking the last ship wins immediately; the turn does not pass (SPEC §5.3).
+  const winner = allShipsSunk(state.players[defender].fleet, shooterShots) ? shooter : null;
   const next: GameState = {
     ...state,
     players: { ...state.players, [shooter]: { ...state.players[shooter], shots: shooterShots } },
-    turn: defender,
+    turn: winner ? shooter : defender,
+    winner,
   };
+  const base = { shooter, coord: action.coord, winner };
   const outcome: ShotOutcome = hitShip
-    ? { shooter, coord: action.coord, result: 'hit', ship: hitShip.name, sunk: isSunk(hitShip, shooterShots) }
-    : { shooter, coord: action.coord, result: 'miss' };
+    ? { ...base, result: 'hit', ship: hitShip.name, sunk: isSunk(hitShip, shooterShots) }
+    : { ...base, result: 'miss' };
   return { ok: true, state: next, outcome };
 }
 

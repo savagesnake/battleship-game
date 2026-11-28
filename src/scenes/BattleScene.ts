@@ -3,7 +3,9 @@ import { chooseShot } from '../game/ai';
 import { shotStatus } from '../game/announce';
 import { oceanBoard, targetBoard } from '../game/boardCells';
 import { applyAction, createGame, viewFor, type ShotOutcome } from '../game/game';
+import { statsFor } from '../game/stats';
 import type { GameState } from '../schemas/game';
+import type { GameOver } from '../schemas/gameOver';
 import { GameSetupSchema } from '../schemas/gameSetup';
 import { theme } from '../theme';
 import { cellAt, layout } from '../view/boardLayout';
@@ -45,20 +47,21 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private humanFires(coord: { row: number; col: number }): void {
-    if (!this.state || this.state.turn !== HUMAN) return;
+    if (!this.state || this.state.winner || this.state.turn !== HUMAN) return;
     const result = applyAction(this.state, { type: 'fire', player: HUMAN, coord });
     // Already-shot cells (and out-of-turn clicks) do nothing and don't use the turn (SPEC §5.1).
     if (!result.ok) return;
     this.state = result.state;
     this.lastOutcome = result.outcome;
     this.redraw();
-    if (this.state.turn === COMPUTER) {
+    if (this.state.winner) this.finishGame();
+    else if (this.state.turn === COMPUTER) {
       this.time.delayedCall(theme.timings.aiDelayMs, () => this.computerFires());
     }
   }
 
   private computerFires(): void {
-    if (!this.state || this.state.turn !== COMPUTER) return;
+    if (!this.state || this.state.winner || this.state.turn !== COMPUTER) return;
     // Math.random is injected here at the scene edge; game logic never calls it.
     const coord = chooseShot(this.state.players[COMPUTER].shots, Math.random);
     const result = applyAction(this.state, { type: 'fire', player: COMPUTER, coord });
@@ -66,6 +69,19 @@ export class BattleScene extends Phaser.Scene {
     this.state = result.state;
     this.lastOutcome = result.outcome;
     this.redraw();
+    if (this.state.winner) this.finishGame();
+  }
+
+  /** Short pause so the final "You sank my …!" is readable, then the game-over screen (SPEC §5.3). */
+  private finishGame(): void {
+    const state = this.state;
+    if (!state?.winner) return;
+    const result: GameOver = {
+      mode: state.mode,
+      winner: state.winner,
+      stats: { player1: statsFor(state, 'player1'), player2: statsFor(state, 'player2') },
+    };
+    this.time.delayedCall(theme.timings.gameOverDelayMs, () => this.scene.start('GameOver', { result }));
   }
 
   private redraw(): void {
@@ -73,8 +89,13 @@ export class BattleScene extends Phaser.Scene {
     this.layer?.destroy();
     const view = viewFor(this.state, HUMAN);
     const { status } = layout;
-    const turnText =
-      this.state.turn === HUMAN ? 'Your turn — fire at the Target grid' : 'Computer is aiming…';
+    const turnText = this.state.winner
+      ? this.state.winner === HUMAN
+        ? 'You sank the whole fleet!'
+        : 'Your fleet has been sunk'
+      : this.state.turn === HUMAN
+        ? 'Your turn — fire at the Target grid'
+        : 'Computer is aiming…';
     const shotText = this.lastOutcome ? shotStatus(this.lastOutcome, HUMAN, COMPUTER_NAME) : '';
     const [shotLineY, turnLineY] = status.lines;
     const centreX = status.x + status.width / 2;

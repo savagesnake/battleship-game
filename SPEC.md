@@ -88,6 +88,7 @@ Total: 17 cells per fleet.
 - When all five of a player's ships are sunk, the opponent wins immediately.
 - The game-over screen shows the winner and simple stats: shots taken, hits, and accuracy (`hits / shots`), echoing the original prototype's accuracy rating.
 - Options: **Play again** (same mode) or **Main menu**.
+- After the winning shot, the board stays visible for a short pause (~1.2 s) so the final announcement can be read, then the game-over screen opens. It shows stats for both players.
 
 ## 6. Computer opponent
 
