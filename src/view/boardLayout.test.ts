@@ -25,6 +25,13 @@ describe('computeLayout', () => {
     expect(layout.status.y).toBeGreaterThanOrEqual(bottomOf(layout.ocean));
   });
 
+  it('fits both status lines inside the status area', () => {
+    const [first, second] = layout.status.lines;
+    expect(second).toBeGreaterThan(first);
+    expect(first - theme.spacing.statusLineHeight / 2).toBeGreaterThanOrEqual(layout.status.y);
+    expect(second + theme.spacing.statusLineHeight / 2).toBeLessThanOrEqual(layout.status.y + layout.status.height);
+  });
+
   it('reflows when cellSize changes', () => {
     const bigger: LayoutTokens = { ...theme, sizes: { ...theme.sizes, cellSize: theme.sizes.cellSize * 2 } };
     const big = computeLayout(bigger);

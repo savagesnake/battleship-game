@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { chooseShot } from '../game/ai';
+import { shotStatus } from '../game/announce';
 import { oceanBoard, targetBoard } from '../game/boardCells';
-import { applyAction, createGame, viewFor } from '../game/game';
+import { applyAction, createGame, viewFor, type ShotOutcome } from '../game/game';
 import type { GameState } from '../schemas/game';
 import { GameSetupSchema } from '../schemas/gameSetup';
 import { theme } from '../theme';
@@ -10,11 +11,14 @@ import { drawGrid } from '../view/drawGrid';
 
 const HUMAN = 'player1';
 const COMPUTER = 'player2';
+const COMPUTER_NAME = 'Computer';
 
 // Battle (SPEC §5). Rules live in game/game.ts; this scene renders the human's view and forwards clicks.
 export class BattleScene extends Phaser.Scene {
   private state: GameState | null = null;
   private layer: Phaser.GameObjects.Container | null = null;
+  /** Last shot's announcement; stays visible until the next shot (SPEC §5.2). */
+  private lastOutcome: ShotOutcome | null = null;
 
   constructor() {
     super('Battle');
@@ -25,6 +29,7 @@ export class BattleScene extends Phaser.Scene {
     const parsed = GameSetupSchema.safeParse((data as { setup?: unknown } | undefined)?.setup);
     this.state = parsed.success ? createGame(parsed.data) : null;
     this.layer = null;
+    this.lastOutcome = null;
   }
 
   create(): void {
@@ -45,6 +50,7 @@ export class BattleScene extends Phaser.Scene {
     // Already-shot cells (and out-of-turn clicks) do nothing and don't use the turn (SPEC §5.1).
     if (!result.ok) return;
     this.state = result.state;
+    this.lastOutcome = result.outcome;
     this.redraw();
     if (this.state.turn === COMPUTER) {
       this.time.delayedCall(theme.timings.aiDelayMs, () => this.computerFires());
@@ -58,6 +64,7 @@ export class BattleScene extends Phaser.Scene {
     const result = applyAction(this.state, { type: 'fire', player: COMPUTER, coord });
     if (!result.ok) return;
     this.state = result.state;
+    this.lastOutcome = result.outcome;
     this.redraw();
   }
 
@@ -68,15 +75,25 @@ export class BattleScene extends Phaser.Scene {
     const { status } = layout;
     const turnText =
       this.state.turn === HUMAN ? 'Your turn — fire at the Target grid' : 'Computer is aiming…';
+    const shotText = this.lastOutcome ? shotStatus(this.lastOutcome, HUMAN, COMPUTER_NAME) : '';
+    const [shotLineY, turnLineY] = status.lines;
+    const centreX = status.x + status.width / 2;
 
     this.layer = this.add.container(0, 0, [
       drawGrid(this, layout.target, 'Target', targetBoard(view)),
       drawGrid(this, layout.ocean, 'Your fleet', oceanBoard(view)),
       this.add
-        .text(status.x + status.width / 2, status.y + status.height / 2, turnText, {
+        .text(centreX, shotLineY, shotText, {
           fontFamily: theme.fonts.family,
           fontSize: theme.fonts.bodySize,
           color: theme.colors.text,
+        })
+        .setOrigin(0.5),
+      this.add
+        .text(centreX, turnLineY, turnText, {
+          fontFamily: theme.fonts.family,
+          fontSize: theme.fonts.labelSize,
+          color: theme.colors.textMuted,
         })
         .setOrigin(0.5),
     ]);

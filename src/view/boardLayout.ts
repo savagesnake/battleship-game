@@ -16,6 +16,7 @@ export interface LayoutTokens {
     gridGap: number;
     sectionTitleHeight: number;
     statusHeight: number;
+    statusLineHeight: number;
     sectionGap: number;
     buttonGap: number;
   };
@@ -37,7 +38,8 @@ export interface Layout {
   labelGutter: number;
   target: GridLayout;
   ocean: GridLayout;
-  status: { x: number; y: number; width: number; height: number };
+  /** Status area under the ocean grid; `lines` are the vertical centres of its two text lines. */
+  status: { x: number; y: number; width: number; height: number; lines: readonly [number, number] };
 }
 
 /**
@@ -47,7 +49,7 @@ export interface Layout {
  */
 export function computeLayout(tokens: LayoutTokens = theme): Layout {
   const { cellSize, labelGutter } = tokens.sizes;
-  const { margin, gridGap, sectionTitleHeight, statusHeight } = tokens.spacing;
+  const { margin, gridGap, sectionTitleHeight, statusHeight, statusLineHeight } = tokens.spacing;
   const gridPixels = BOARD_SIZE * cellSize;
   const originX = margin + labelGutter;
   const headerHeight = sectionTitleHeight + labelGutter;
@@ -62,6 +64,7 @@ export function computeLayout(tokens: LayoutTokens = theme): Layout {
   const target = gridAt(margin);
   const ocean = gridAt(target.originY + gridPixels + gridGap);
   const statusY = ocean.originY + gridPixels;
+  const firstLineY = statusY + (statusHeight - statusLineHeight * 2) / 2 + statusLineHeight / 2;
 
   return {
     width: originX + gridPixels + margin,
@@ -70,7 +73,13 @@ export function computeLayout(tokens: LayoutTokens = theme): Layout {
     labelGutter,
     target,
     ocean,
-    status: { x: originX, y: statusY, width: gridPixels, height: statusHeight },
+    status: {
+      x: originX,
+      y: statusY,
+      width: gridPixels,
+      height: statusHeight,
+      lines: [firstLineY, firstLineY + statusLineHeight] as const,
+    },
   };
 }
 

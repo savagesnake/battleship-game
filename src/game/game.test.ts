@@ -89,6 +89,40 @@ describe('applyAction: turn order (SPEC §5.1)', () => {
   });
 });
 
+describe('applyAction: shot results (SPEC §5.2)', () => {
+  it('reports a miss', () => {
+    const result = fire(newGame(), 'player1', 9, 9);
+    expect(result.ok && result.outcome).toEqual({ shooter: 'player1', coord: { row: 9, col: 9 }, result: 'miss' });
+  });
+
+  it('names the ship on a hit', () => {
+    const result = fire(newGame(), 'player1', 4, 6); // enemy Cruiser at row 4, cols 5–7
+    expect(result.ok && result.outcome).toEqual({
+      shooter: 'player1',
+      coord: { row: 4, col: 6 },
+      result: 'hit',
+      ship: 'Cruiser',
+      sunk: false,
+    });
+  });
+
+  it('marks only the shot that completes a ship as sinking it', () => {
+    let state = newGame();
+    const first = fire(state, 'player1', 8, 5);
+    expect(first.ok && first.outcome.result === 'hit' && first.outcome.sunk).toBe(false);
+    state = mustFire(state, 'player1', 8, 5);
+    state = mustFire(state, 'player2', 9, 9);
+    const last = fire(state, 'player1', 8, 6);
+    expect(last.ok && last.outcome).toMatchObject({ result: 'hit', ship: 'Destroyer', sunk: true });
+  });
+
+  it('reports the computer’s hits on the human’s ships too', () => {
+    const state = mustFire(newGame(), 'player1', 9, 9);
+    const result = fire(state, 'player2', 0, 2); // human Carrier at row 0, cols 0–4
+    expect(result.ok && result.outcome).toMatchObject({ shooter: 'player2', result: 'hit', ship: 'Carrier', sunk: false });
+  });
+});
+
 describe('viewFor', () => {
   it('shows own fleet and both sets of shots from that player’s side', () => {
     let state = mustFire(newGame(), 'player1', 0, 5);

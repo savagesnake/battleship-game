@@ -81,6 +81,7 @@ Total: 17 cells per fleet.
 
 - A ship is **sunk** when every one of its cells has a red peg. The owner announces it (shown as a message to both players).
 - The announcement is shown in a status/message area and stays visible until the next shot.
+- The status area has two lines: who fired where plus the announcement (e.g. "You fired at B7: Hit — Cruiser", "Computer fired at C5: Miss"), and below it the turn indicator ("Your turn" / "Computer is aiming…").
 
 ### 5.3 Win condition
 
