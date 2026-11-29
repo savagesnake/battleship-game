@@ -63,7 +63,8 @@ export class BattleScene extends Phaser.Scene {
   private computerFires(): void {
     if (!this.state || this.state.winner || this.state.turn !== COMPUTER) return;
     // Math.random is injected here at the scene edge; game logic never calls it.
-    const coord = chooseShot(this.state.players[COMPUTER].shots, Math.random);
+    // The AI only gets the computer's own view, so it can't see unsunk human ships (SPEC §6).
+    const coord = chooseShot(viewFor(this.state, COMPUTER), Math.random);
     const result = applyAction(this.state, { type: 'fire', player: COMPUTER, coord });
     if (!result.ok) return;
     this.state = result.state;

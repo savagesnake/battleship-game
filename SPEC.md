@@ -95,7 +95,8 @@ Total: 17 cells per fleet.
 - v1 uses a simple **hunt / target** strategy:
   - **Hunt:** fire at a random cell not yet shot.
   - **Target:** after a hit on a ship that isn't sunk, try orthogonal neighbours of the hit cells until the ship is sunk, then go back to hunting.
-- The computer never shoots the same cell twice and never peeks at the human's fleet.
+  - When two or more unresolved hits line up in a row or column, the open ends of that line are tried first.
+- The computer never shoots the same cell twice and never peeks at the human's fleet. Its only input is its own player view: its shots and results, plus the ships it has sunk (known from the "You sank my …!" announcement and the revealed outline). Hits on sunk ships count as resolved.
 - A short delay (~600 ms) before the computer fires, so the human can follow the play.
 - The AI must be a pure function of (its own shot history, results) plus an injectable random source, so it can be unit-tested deterministically.
 
