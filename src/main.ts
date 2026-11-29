@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { MenuScene } from './scenes/MenuScene';
 import { BattleScene } from './scenes/BattleScene';
+import { GameOverScene } from './scenes/GameOverScene';
 import { PlacementScene } from './scenes/PlacementScene';
 import { theme } from './theme';
 import { layout } from './view/boardLayout';
@@ -17,5 +18,5 @@ new Phaser.Game({
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [MenuScene, PlacementScene, BattleScene],
+  scene: [MenuScene, PlacementScene, BattleScene, GameOverScene],
 });

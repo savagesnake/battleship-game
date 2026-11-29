@@ -59,7 +59,8 @@ export const theme = {
   spacing: {
     margin: 24,
     gridGap: 32,
-    statusHeight: 48,
+    statusHeight: 64,
+    statusLineHeight: 26,
     buttonGap: 16,
     titleGap: 48,
     sectionTitleHeight: 28,
@@ -67,5 +68,6 @@ export const theme = {
   },
   timings: {
     aiDelayMs: 600,
+    gameOverDelayMs: 1200,
   },
 } as const;

@@ -1,17 +1,26 @@
 import Phaser from 'phaser';
-import { oceanBoard, startingView, targetBoard } from '../game/boardCells';
-import type { PlacedShip } from '../schemas/ship';
+import { chooseShot } from '../game/ai';
+import { shotStatus } from '../game/announce';
+import { oceanBoard, targetBoard } from '../game/boardCells';
+import { applyAction, createGame, viewFor, type ShotOutcome } from '../game/game';
+import { statsFor } from '../game/stats';
+import type { GameState } from '../schemas/game';
+import type { GameOver } from '../schemas/gameOver';
 import { GameSetupSchema } from '../schemas/gameSetup';
-import type { PlayerView } from '../schemas/playerView';
 import { theme } from '../theme';
-import { layout } from '../view/boardLayout';
+import { cellAt, layout } from '../view/boardLayout';
 import { drawGrid } from '../view/drawGrid';
 
-// Renders the player's view (SPEC §3, §9.1). Firing (§5) is not wired up yet.
+const HUMAN = 'player1';
+const COMPUTER = 'player2';
+const COMPUTER_NAME = 'Computer';
+
+// Battle (SPEC §5). Rules live in game/game.ts; this scene renders the human's view and forwards clicks.
 export class BattleScene extends Phaser.Scene {
-  private view: PlayerView | null = null;
-  /** Kept for §5 (shooting); never drawn, since enemy ships stay hidden until sunk. */
-  private computerFleet: PlacedShip[] = [];
+  private state: GameState | null = null;
+  private layer: Phaser.GameObjects.Container | null = null;
+  /** Last shot's announcement; stays visible until the next shot (SPEC §5.2). */
+  private lastOutcome: ShotOutcome | null = null;
 
   constructor() {
     super('Battle');
@@ -20,26 +29,94 @@ export class BattleScene extends Phaser.Scene {
   init(data: unknown): void {
     // Scene data is a boundary between scenes, so validate it rather than trust it.
     const parsed = GameSetupSchema.safeParse((data as { setup?: unknown } | undefined)?.setup);
-    this.view = parsed.success ? startingView(parsed.data.playerFleet) : null;
-    this.computerFleet = parsed.success ? parsed.data.computerFleet : [];
+    this.state = parsed.success ? createGame(parsed.data) : null;
+    this.layer = null;
+    this.lastOutcome = null;
   }
 
   create(): void {
-    if (!this.view) {
+    if (!this.state) {
       this.scene.start('Menu');
       return;
     }
+    this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      const coord = cellAt(layout.target, pointer.x, pointer.y);
+      if (coord) this.humanFires(coord);
+    });
+    this.redraw();
+  }
 
-    drawGrid(this, layout.target, 'Target', targetBoard(this.view));
-    drawGrid(this, layout.ocean, 'Your fleet', oceanBoard(this.view));
+  private humanFires(coord: { row: number; col: number }): void {
+    if (!this.state || this.state.winner || this.state.turn !== HUMAN) return;
+    const result = applyAction(this.state, { type: 'fire', player: HUMAN, coord });
+    // Already-shot cells (and out-of-turn clicks) do nothing and don't use the turn (SPEC §5.1).
+    if (!result.ok) return;
+    this.state = result.state;
+    this.lastOutcome = result.outcome;
+    this.redraw();
+    if (this.state.winner) this.finishGame();
+    else if (this.state.turn === COMPUTER) {
+      this.time.delayedCall(theme.timings.aiDelayMs, () => this.computerFires());
+    }
+  }
 
+  private computerFires(): void {
+    if (!this.state || this.state.winner || this.state.turn !== COMPUTER) return;
+    // Math.random is injected here at the scene edge; game logic never calls it.
+    const coord = chooseShot(this.state.players[COMPUTER].shots, Math.random);
+    const result = applyAction(this.state, { type: 'fire', player: COMPUTER, coord });
+    if (!result.ok) return;
+    this.state = result.state;
+    this.lastOutcome = result.outcome;
+    this.redraw();
+    if (this.state.winner) this.finishGame();
+  }
+
+  /** Short pause so the final "You sank my …!" is readable, then the game-over screen (SPEC §5.3). */
+  private finishGame(): void {
+    const state = this.state;
+    if (!state?.winner) return;
+    const result: GameOver = {
+      mode: state.mode,
+      winner: state.winner,
+      stats: { player1: statsFor(state, 'player1'), player2: statsFor(state, 'player2') },
+    };
+    this.time.delayedCall(theme.timings.gameOverDelayMs, () => this.scene.start('GameOver', { result }));
+  }
+
+  private redraw(): void {
+    if (!this.state) return;
+    this.layer?.destroy();
+    const view = viewFor(this.state, HUMAN);
     const { status } = layout;
-    this.add
-      .text(status.x + status.width / 2, status.y + status.height / 2, 'Your turn — firing comes next', {
-        fontFamily: theme.fonts.family,
-        fontSize: theme.fonts.bodySize,
-        color: theme.colors.text,
-      })
-      .setOrigin(0.5);
+    const turnText = this.state.winner
+      ? this.state.winner === HUMAN
+        ? 'You sank the whole fleet!'
+        : 'Your fleet has been sunk'
+      : this.state.turn === HUMAN
+        ? 'Your turn — fire at the Target grid'
+        : 'Computer is aiming…';
+    const shotText = this.lastOutcome ? shotStatus(this.lastOutcome, HUMAN, COMPUTER_NAME) : '';
+    const [shotLineY, turnLineY] = status.lines;
+    const centreX = status.x + status.width / 2;
+
+    this.layer = this.add.container(0, 0, [
+      drawGrid(this, layout.target, 'Target', targetBoard(view)),
+      drawGrid(this, layout.ocean, 'Your fleet', oceanBoard(view)),
+      this.add
+        .text(centreX, shotLineY, shotText, {
+          fontFamily: theme.fonts.family,
+          fontSize: theme.fonts.bodySize,
+          color: theme.colors.text,
+        })
+        .setOrigin(0.5),
+      this.add
+        .text(centreX, turnLineY, turnText, {
+          fontFamily: theme.fonts.family,
+          fontSize: theme.fonts.labelSize,
+          color: theme.colors.textMuted,
+        })
+        .setOrigin(0.5),
+    ]);
   }
 }

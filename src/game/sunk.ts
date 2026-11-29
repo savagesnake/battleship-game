@@ -10,3 +10,8 @@ export function isSunk(ship: PlacedShip, shotsAgainst: readonly Shot[]): boolean
     ),
   );
 }
+
+/** Every ship in the fleet is sunk: the fleet's owner has lost (SPEC §5.3). */
+export function allShipsSunk(fleet: readonly PlacedShip[], shotsAgainst: readonly Shot[]): boolean {
+  return fleet.length > 0 && fleet.every((ship) => isSunk(ship, shotsAgainst));
+}

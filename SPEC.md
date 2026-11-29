@@ -81,12 +81,14 @@ Total: 17 cells per fleet.
 
 - A ship is **sunk** when every one of its cells has a red peg. The owner announces it (shown as a message to both players).
 - The announcement is shown in a status/message area and stays visible until the next shot.
+- The status area has two lines: who fired where plus the announcement (e.g. "You fired at B7: Hit — Cruiser", "Computer fired at C5: Miss"), and below it the turn indicator ("Your turn" / "Computer is aiming…").
 
 ### 5.3 Win condition
 
 - When all five of a player's ships are sunk, the opponent wins immediately.
 - The game-over screen shows the winner and simple stats: shots taken, hits, and accuracy (`hits / shots`), echoing the original prototype's accuracy rating.
 - Options: **Play again** (same mode) or **Main menu**.
+- After the winning shot, the board stays visible for a short pause (~1.2 s) so the final announcement can be read, then the game-over screen opens. It shows stats for both players.
 
 ## 6. Computer opponent
 
@@ -145,6 +147,7 @@ v1 is vs Computer only, but the state model must let online vs Player (§2) reus
 - **Per-player state.** Each player's fleet and shots live in a separate `PlayerState`, not in one shared board.
 - **Per-player view.** A pure `viewFor(state, player)` returns only what that player may see: their own fleet, their own shots, hits and misses against them, and enemy ships once sunk. Scenes render this view, never the raw game state.
 - **Moves as actions.** Player moves are serializable actions defined as Zod schemas (`placeFleet`, `fire`) and applied by one pure `applyAction(state, action) → { state, result } | error`. The computer opponent submits its moves through the same path as the human.
+- **v1 game start.** In v1 the game is created from the `GameSetup` that Placement hands to Battle, so `fire` is the only action. `placeFleet` is added together with online play.
 
 ## 10. Tech stack
 
