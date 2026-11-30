@@ -109,25 +109,29 @@ Total: 17 cells per fleet.
 
 ## 8. Visuals and theming
 
-v1 visuals are deliberately minimal: flat coloured rectangles for cells and ships, circles for pegs, system font for text. No art assets are required.
+Post-MVP, the game uses **sprite art per theme**, with flat drawn shapes as a fallback. The look is defined by a theme (colours, fonts, player-facing text and art), and the layout is shared by all themes.
 
-To keep restyling cheap later:
+- **Where things live:**
+  - shared sizes, spacing and timings: `src/theme.ts`
+  - each theme's colours, fonts, text and art paths: `src/themes/`
+  - art files: `public/themes/<theme>/`, with the art brief in `public/themes/README.md`
+  - No hard-coded colours, sizes, fonts or player-facing text in scenes or game logic.
+- **Sprites:** one image per ship, drawn horizontal with the bow pointing right and rotated 90° for vertical ships; a seamless water tile per cell; hit and miss marker images. Art is drawn at 64 px per cell. Sunk ships are tinted with the theme's `shipSunk` colour.
+- **Loading:** a Boot scene preloads every theme's art before the menu, with a progress bar.
+- **Fallback:** if an image is missing, that piece is drawn as a flat shape (rectangle ship, flat water, circle peg) and a warning is logged; the game keeps working. Unit tests fail on missing art so it's caught before deploy.
+- Rendering goes through the view helpers (`drawCell`, `drawPeg`, `drawShip`, …), the only code that draws.
+- Board layout (cell size, grid offsets) is computed from the shared tokens, so changing cell size reflows the layout.
+- Game logic never imports Phaser or themes. Text it produces (announcements) uses wording passed in from the theme.
 
-- **All colours, sizes, fonts, spacing, and timings live in one theme file** (e.g. `src/theme.ts`). No hard-coded colours or pixel sizes in scenes or game logic.
-- Rendering goes through small view helpers (e.g. `drawCell`, `drawPeg`, `drawShip`) so swapping rectangles for sprites later touches only those helpers.
-- Board layout (cell size, grid offsets) is computed from theme values, so changing cell size reflows the layout.
-- Game logic never imports Phaser. Scenes read state and render it; they don't own the rules.
-
-Default v1 palette (placeholder, to be replaced):
+Colour tokens every theme defines (excerpt):
 
 | Token | Use |
 |---|---|
-| `water` | empty cell |
+| `water` | empty cell (fallback when there's no water tile) |
 | `gridLine` | cell borders |
-| `ship` | own ship cells |
-| `shipSunk` | sunk ship cells / outline |
-| `pegHit` | red peg |
-| `pegMiss` | white peg |
+| `ship` | ship fill (fallback when there's no ship image) |
+| `shipSunk` | tint for sunk ships |
+| `pegHit` / `pegMiss` | marker colours (fallback when there are no marker images) |
 | `previewValid` / `previewInvalid` | placement preview |
 
 ## 9. Architecture (summary)

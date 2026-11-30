@@ -1,6 +1,7 @@
 import type { AnnounceText } from '../game/announce';
 import type { PlacementError } from '../game/placement';
 import type { PlayerStats } from '../game/stats';
+import type { ShipName } from '../schemas/ship';
 import type { ThemeId } from '../schemas/theme';
 
 /** Colours: numbers for Phaser fills, CSS strings for text. */
@@ -71,10 +72,22 @@ export interface ThemeText extends AnnounceText {
   mainMenu: string;
 }
 
+/**
+ * Sprite files, relative to public/ (see public/themes/README.md for the art brief).
+ * Ships are drawn horizontal with the bow pointing right; the game rotates them for vertical placement.
+ */
+export interface ThemeAssets {
+  ships: Readonly<Record<ShipName, string>>;
+  water: string;
+  pegHit: string;
+  pegMiss: string;
+}
+
 export interface VisualTheme {
   id: ThemeId;
   label: string;
   colors: ThemeColors;
   fonts: ThemeFonts;
   text: ThemeText;
+  assets: ThemeAssets;
 }

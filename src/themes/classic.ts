@@ -83,4 +83,16 @@ export const classicTheme = {
     playAgain: 'Play again',
     mainMenu: 'Main menu',
   },
+  assets: {
+    ships: {
+      Carrier: 'themes/classic/ships/carrier.svg',
+      Battleship: 'themes/classic/ships/battleship.svg',
+      Cruiser: 'themes/classic/ships/cruiser.svg',
+      Submarine: 'themes/classic/ships/submarine.svg',
+      Destroyer: 'themes/classic/ships/destroyer.svg',
+    },
+    water: 'themes/classic/water.svg',
+    pegHit: 'themes/classic/peg-hit.svg',
+    pegMiss: 'themes/classic/peg-miss.svg',
+  },
 } satisfies VisualTheme;

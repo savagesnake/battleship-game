@@ -19,6 +19,11 @@ export const tokens = {
     pickerPadding: 12,
     previewAlpha: 0.6,
     placedAlpha: 0.4,
+    /** Source art is drawn at this many px per cell (see public/themes/README.md). */
+    artCellPx: 64,
+    pickerShipHeight: 18,
+    loadingBarWidth: 240,
+    loadingBarHeight: 8,
   },
   spacing: {
     margin: 24,

@@ -54,7 +54,7 @@ src/
   scenes/          # Phaser scenes (Menu, Placement, Battle, GameOver)
   view/            # small render helpers (drawCell, drawPeg, drawShip, ...)
 tests/             # or co-located *.test.ts next to the code
-public/            # static assets (none required for v1)
+public/themes/     # per-theme sprite art + README.md art brief
 ```
 
 ## Architecture rules
@@ -67,9 +67,9 @@ public/            # static assets (none required for v1)
 
 ## Visuals
 
-- v1 visuals are intentionally simple (flat shapes, no art assets). The goal is easy restyling later.
+- Visuals come from the active theme: sprites in `public/themes/<theme>/` (see its README.md art brief), with flat drawn shapes as a fallback when an image is missing.
 - **No hard-coded colours, sizes, fonts or player-facing text outside `src/theme.ts` (sizes, spacing, timings) and `src/themes/` (colours, fonts, copy).** Game logic never imports themes; text it needs (e.g. announcements) is passed in as data.
-- Drawing goes through `src/view/` helpers so shapes can later be swapped for sprites in one place.
+- Drawing goes through `src/view/` helpers only; they pick the sprite or the fallback shape.
 - Layout is derived from theme values (cell size, gaps), not magic numbers.
 
 ## Testing

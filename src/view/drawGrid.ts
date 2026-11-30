@@ -41,7 +41,7 @@ export function drawGrid(
 
   // Draw order matters: water, then ships, then pegs on top.
   board.cells.forEach((cells, row) =>
-    cells.forEach((_, col) => objects.push(drawCell(scene, grid, { row, col }))),
+    cells.forEach((_, col) => objects.push(...drawCell(scene, grid, { row, col }))),
   );
   for (const { ship, sunk } of board.ships) objects.push(drawShip(scene, grid, ship, sunk));
   board.cells.forEach((cells, row) =>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="64" viewBox="0 0 320 64">
+  <!-- Placeholder: aircraft carrier, bow right. Replace with your own art (see public/themes/README.md). -->
+  <path d="M8 16 H290 L314 32 L290 48 H8 L4 40 V24 Z" fill="#6f7b86" stroke="#3c444c" stroke-width="2"/>
+  <path d="M14 20 H286 L304 32 L286 44 H14 Z" fill="#59636d"/>
+  <path d="M24 32 H280" stroke="#e8e8e8" stroke-width="2" stroke-dasharray="10 8"/>
+  <path d="M60 22 L150 30" stroke="#e8e8e8" stroke-width="1.5" opacity="0.7"/>
+  <rect x="196" y="8" width="34" height="14" rx="2" fill="#8a96a1" stroke="#3c444c" stroke-width="2"/>
+  <rect x="206" y="4" width="10" height="6" fill="#3c444c"/>
+</svg>

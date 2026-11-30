@@ -3,27 +3,42 @@ import { SHIP_LENGTH } from '../game/fleet';
 import type { PlacedShip } from '../schemas/ship';
 import { tokens } from '../theme';
 import { activeTheme } from '../themes/activeTheme';
+import { assetKey } from '../themes/assets';
 import { cellTopLeft, type GridLayout } from './boardLayout';
 
-/** One shape for the whole ship, so it can later be swapped for a sprite in one place (SPEC §8). */
+/**
+ * One shape for the whole ship (SPEC §8). Uses the theme's sprite when loaded, rotated for vertical
+ * ships and tinted when sunk; falls back to a flat rectangle if the art is missing.
+ */
 export function drawShip(
   scene: Phaser.Scene,
   grid: GridLayout,
   ship: PlacedShip,
   sunk: boolean,
-): Phaser.GameObjects.Rectangle {
+): Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle {
   const inset = tokens.sizes.shipInset;
-  const { colors } = activeTheme();
-  const span = SHIP_LENGTH[ship.name] * grid.cellSize;
+  const { colors, id } = activeTheme();
+  const length = SHIP_LENGTH[ship.name] * grid.cellSize - inset * 2;
+  const thickness = grid.cellSize - inset * 2;
   const horizontal = ship.orientation === 'horizontal';
   const { x, y } = cellTopLeft(grid, ship.start);
-  return scene.add
-    .rectangle(
-      x + inset,
-      y + inset,
-      (horizontal ? span : grid.cellSize) - inset * 2,
-      (horizontal ? grid.cellSize : span) - inset * 2,
-      sunk ? colors.shipSunk : colors.ship,
-    )
-    .setOrigin(0);
+  const centreX = x + (horizontal ? SHIP_LENGTH[ship.name] * grid.cellSize : grid.cellSize) / 2;
+  const centreY = y + (horizontal ? grid.cellSize : SHIP_LENGTH[ship.name] * grid.cellSize) / 2;
+
+  const key = assetKey(id, 'ship', ship.name);
+  if (scene.textures.exists(key)) {
+    // Art is drawn horizontal (bow right); size it along its own length, then rotate into place.
+    const image = scene.add.image(centreX, centreY, key).setDisplaySize(length, thickness);
+    if (!horizontal) image.setAngle(90);
+    if (sunk) image.setTint(colors.shipSunk);
+    return image;
+  }
+
+  return scene.add.rectangle(
+    centreX,
+    centreY,
+    horizontal ? length : thickness,
+    horizontal ? thickness : length,
+    sunk ? colors.shipSunk : colors.ship,
+  );
 }
