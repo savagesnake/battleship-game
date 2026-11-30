@@ -20,6 +20,7 @@ This is a rebuild of the earlier [simple-battleship](https://github.com/savagesn
 - Hot-seat (two players sharing one device) is dropped. vs Player will be online instead.
 - The main menu lists vs Player as a disabled option labelled "Coming soon"; selecting it does nothing. No other vs Player UI is built in v1.
 - The game logic must still be structured so online play can be added later without rewriting `src/game/` (see §9.1).
+- Put all three the game mode options together on the main starting screen so players can configure their entire match before it begins. the game mode choices (Player vs. Computer,  Player vs. Player and Theme Selection ).
 
 ## 3. Board
 
