@@ -12,6 +12,8 @@ export interface LayoutTokens {
     smallButtonHeight: number;
     buttonHeight: number;
     pickerShipHeight: number;
+    tinyButtonWidth: number;
+    tinyButtonHeight: number;
   };
   spacing: {
     margin: number;
@@ -45,6 +47,8 @@ export interface Layout {
   ocean: GridLayout;
   /** Status area under the ocean grid; `lines` are the vertical centres of its two text lines. */
   status: { x: number; y: number; width: number; height: number; lines: readonly [number, number] };
+  /** Centre of the Surrender button: right-aligned on the Target title line (SPEC §5.4). */
+  surrender: { x: number; y: number };
 }
 
 /**
@@ -84,6 +88,10 @@ export function computeLayout(tokens: LayoutTokens = sharedTokens): Layout {
       width: gridPixels,
       height: statusHeight,
       lines: [firstLineY, firstLineY + statusLineHeight] as const,
+    },
+    surrender: {
+      x: originX + gridPixels - tokens.sizes.tinyButtonWidth / 2,
+      y: target.titleY + sectionTitleHeight / 2,
     },
   };
 }

@@ -90,6 +90,14 @@ Total: 17 cells per fleet.
 - The game-over screen shows the winner and simple stats: shots taken, hits, and accuracy (`hits / shots`), echoing the original prototype's accuracy rating.
 - Options: **Play again** (same mode) or **Main menu**.
 - After the winning shot, the board stays visible for a short pause (~1.2 s) so the final announcement can be read, then the game-over screen opens. It shows stats for both players.
+- Once the game is over, the loser's view also shows where the winner's remaining ships were, faded on the Target grid, so the player can see what they were up against.
+
+### 5.4 Surrender
+
+- While a game is in progress, a small **Surrender** button sits on the right of the Target grid's title line. It's hidden once the game has ended.
+- Pressing it opens a confirmation ("Surrender? This counts as a loss." with **Keep fighting** / **Surrender**). The game is paused while it's open: a pending computer shot waits. **Keep fighting** or **Esc** closes it and play continues.
+- Surrender is allowed on either player's turn, including while the computer is aiming.
+- Confirming ends the game at once as a **loss**: the computer wins. The remaining enemy ships are revealed (faded) on the Target grid for ~2 s, then the game-over screen shows "You surrendered" (Pirate: "Ye struck yer colours") with the stats so far and Play again / Main menu.
 
 ## 6. Computer opponent
 
@@ -152,6 +160,7 @@ The player picks a theme on the main menu: two buttons, **Classic** and **Pirate
 | Miss / hit / sunk | "Miss" / "Hit — Cruiser" / "You sank my Cruiser!" | "Splash! Ye missed" / "Ye struck me Brigantine!" / "Arr, ye sank me Brigantine!" |
 | Turn line | "Your turn — fire at the Target grid" / "Computer is aiming…" | "Yer turn, Cap'n — fire on enemy waters" / "The enemy be takin’ aim…" |
 | Game over | "You win!" / "The computer wins" | "Victory, Cap'n!" / "Sent to Davy Jones" |
+| Surrender | "Surrender?" / "Keep fighting" / "You surrendered" | "Strike yer colours?" / "Keep fightin'" / "Ye struck yer colours" |
 
 All player-facing text lives in the theme (`src/themes/<theme>.ts`). Long themed lines shrink to fit rather than run off screen. Adding a theme means adding its id, a theme file and its art folder.
 
@@ -173,7 +182,7 @@ v1 is vs Computer only, but the state model must let online vs Player (§2) reus
 - **Per-player state.** Each player's fleet and shots live in a separate `PlayerState`, not in one shared board.
 - **Per-player view.** A pure `viewFor(state, player)` returns only what that player may see: their own fleet, their own shots, hits and misses against them, and enemy ships once sunk. Scenes render this view, never the raw game state.
 - **Moves as actions.** Player moves are serializable actions defined as Zod schemas (`placeFleet`, `fire`) and applied by one pure `applyAction(state, action) → { state, result } | error`. The computer opponent submits its moves through the same path as the human.
-- **v1 game start.** In v1 the game is created from the `GameSetup` that Placement hands to Battle, so `fire` is the only action. `placeFleet` is added together with online play.
+- **v1 game start.** In v1 the game is created from the `GameSetup` that Placement hands to Battle, so the actions are `fire` and `surrender` (§5.4). `placeFleet` is added together with online play. The game state records why it ended (`endReason`: `allSunk` or `surrender`).
 
 ## 10. Tech stack
 
@@ -199,6 +208,7 @@ Anything beyond this list needs a clear reason and approval first (see CLAUDE.md
   - AI: never repeats a cell; targets neighbours after a hit (seeded random)
   - `viewFor`: never exposes enemy ship positions until that ship is sunk
   - `applyAction`: rejects a shot out of turn, a repeat shot, and any action after game over
+  - surrender: allowed on either turn, the opponent wins, and the enemy fleet is revealed only after the game ends
 - Action schemas (`placeFleet`, `fire`): valid and invalid examples.
 - Phaser scenes are not unit-tested in v1; check them by playing.
 

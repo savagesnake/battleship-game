@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { PlayerView } from '../schemas/playerView';
 import { oceanBoard, startingView, targetBoard } from './boardCells';
 
-const empty: PlayerView = { fleet: [], incomingShots: [], outgoingShots: [], sunkEnemyShips: [] };
+const empty: PlayerView = { fleet: [], incomingShots: [], outgoingShots: [], sunkEnemyShips: [], revealedEnemyShips: [] };
 
 describe('oceanBoard', () => {
   it('is a 10×10 empty grid for an empty view', () => {
@@ -82,6 +82,16 @@ describe('targetBoard', () => {
 describe('startingView', () => {
   it('has the fleet and no shots', () => {
     const fleet = [{ name: 'Carrier', start: { row: 0, col: 0 }, orientation: 'horizontal' } as const];
-    expect(startingView(fleet)).toEqual({ fleet, incomingShots: [], outgoingShots: [], sunkEnemyShips: [] });
+    expect(startingView(fleet)).toEqual({ fleet, incomingShots: [], outgoingShots: [], sunkEnemyShips: [], revealedEnemyShips: [] });
+  });
+});
+
+describe('targetBoard: revealed ships after the game (SPEC §5.4)', () => {
+  it('marks revealed enemy ships as revealed, not sunk', () => {
+    const revealedShip = { name: 'Carrier', start: { row: 2, col: 0 }, orientation: 'horizontal' } as const;
+    const { cells, ships } = targetBoard({ ...empty, revealedEnemyShips: [revealedShip] });
+    expect(ships).toEqual([{ ship: revealedShip, sunk: false, revealed: true }]);
+    expect(cells[2]?.[0]?.ship).toBe('revealed');
+    expect(cells[2]?.[4]?.ship).toBe('revealed');
   });
 });

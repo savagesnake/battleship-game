@@ -11,5 +11,7 @@ export const PlayerViewSchema = z.object({
   incomingShots: z.array(ShotSchema),
   outgoingShots: z.array(ShotSchema),
   sunkEnemyShips: z.array(PlacedShipSchema),
+  /** Enemy ships that were never sunk; filled in only once the game is over (SPEC §5.3, §5.4). */
+  revealedEnemyShips: z.array(PlacedShipSchema),
 });
 export type PlayerView = z.infer<typeof PlayerViewSchema>;

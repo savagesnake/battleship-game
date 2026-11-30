@@ -11,7 +11,7 @@ export interface ButtonOptions {
   badge?: string | undefined;
   onClick?: (() => void) | undefined;
   /** 'small' for the compact placement buttons. */
-  size?: 'normal' | 'small' | undefined;
+  size?: 'normal' | 'small' | 'tiny' | undefined;
   /** Outlined to show the current choice (e.g. the active theme). */
   selected?: boolean | undefined;
 }
@@ -21,8 +21,9 @@ export function drawButton(scene: Phaser.Scene, options: ButtonOptions): Phaser.
   const { x, y, label, enabled, badge, onClick, size = 'normal', selected = false } = options;
   const { colors, fonts } = activeTheme();
   const { sizes } = tokens;
-  const width = size === 'small' ? sizes.smallButtonWidth : sizes.buttonWidth;
-  const height = size === 'small' ? sizes.smallButtonHeight : sizes.buttonHeight;
+  const width = { normal: sizes.buttonWidth, small: sizes.smallButtonWidth, tiny: sizes.tinyButtonWidth }[size];
+  const height = { normal: sizes.buttonHeight, small: sizes.smallButtonHeight, tiny: sizes.tinyButtonHeight }[size];
+  const fontSize = size === 'tiny' ? fonts.labelSize : fonts.buttonSize;
 
   const background = scene.add.rectangle(
     0,
@@ -37,7 +38,7 @@ export function drawButton(scene: Phaser.Scene, options: ButtonOptions): Phaser.
   const labelText = scene.add
     .text(0, 0, label, {
       fontFamily: fonts.family,
-      fontSize: fonts.buttonSize,
+      fontSize,
       color: enabled ? colors.buttonText : colors.buttonTextDisabled,
     })
     .setOrigin(0.5);
@@ -63,7 +64,11 @@ export function drawButton(scene: Phaser.Scene, options: ButtonOptions): Phaser.
     background.setInteractive({ useHandCursor: true });
     background.on('pointerover', () => background.setFillStyle(colors.buttonFillHover));
     background.on('pointerout', () => background.setFillStyle(colors.buttonFill));
-    background.on('pointerup', () => onClick?.());
+    // Stop the click here so scene-wide handlers (e.g. firing at the grid underneath) don't also see it.
+    background.on('pointerup', (_p: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
+      event.stopPropagation();
+      onClick?.();
+    });
   }
 
   return scene.add.container(x, y, children);

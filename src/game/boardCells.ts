@@ -6,13 +6,16 @@ import { shipCells } from './fleet';
 import { isSunk } from './sunk';
 
 export interface CellView {
-  ship: 'none' | 'afloat' | 'sunk';
+  /** 'revealed': an enemy ship shown only because the game is over. */
+  ship: 'none' | 'afloat' | 'sunk' | 'revealed';
   peg: 'none' | 'hit' | 'miss';
 }
 
 export interface ShipView {
   ship: PlacedShip;
   sunk: boolean;
+  /** An unsunk enemy ship uncovered after the game ended; drawn faded. */
+  revealed?: boolean;
 }
 
 /** Everything needed to draw one grid: per-cell state (`cells[row][col]`) and whole-ship shapes. */
@@ -27,10 +30,10 @@ function buildBoard(ships: ShipView[], shots: readonly Shot[]): BoardView {
   );
   const at = (row: number, col: number): CellView | undefined => cells[row]?.[col];
 
-  for (const { ship, sunk } of ships) {
+  for (const { ship, sunk, revealed } of ships) {
     for (const { row, col } of shipCells(ship)) {
       const cell = at(row, col);
-      if (cell) cell.ship = sunk ? 'sunk' : 'afloat';
+      if (cell) cell.ship = sunk ? 'sunk' : revealed ? 'revealed' : 'afloat';
     }
   }
   for (const shot of shots) {
@@ -46,13 +49,19 @@ export function oceanBoard(view: PlayerView): BoardView {
   return buildBoard(ships, view.incomingShots);
 }
 
-/** Upper grid: the player's own shots. Enemy ships appear only once sunk (SPEC §3, §5.2). */
+/**
+ * Upper grid: the player's own shots. Enemy ships appear only once sunk (SPEC §3, §5.2), plus any
+ * ships revealed after the game ended (SPEC §5.4).
+ */
 export function targetBoard(view: PlayerView): BoardView {
-  const ships = view.sunkEnemyShips.map((ship) => ({ ship, sunk: true }));
+  const ships: ShipView[] = [
+    ...view.sunkEnemyShips.map((ship) => ({ ship, sunk: true })),
+    ...view.revealedEnemyShips.map((ship) => ({ ship, sunk: false, revealed: true })),
+  ];
   return buildBoard(ships, view.outgoingShots);
 }
 
 /** View at the start of a battle (or during placement): own fleet, no shots yet. */
 export function startingView(fleet: readonly PlacedShip[]): PlayerView {
-  return { fleet: [...fleet], incomingShots: [], outgoingShots: [], sunkEnemyShips: [] };
+  return { fleet: [...fleet], incomingShots: [], outgoingShots: [], sunkEnemyShips: [], revealedEnemyShips: [] };
 }

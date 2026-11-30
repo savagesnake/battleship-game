@@ -128,3 +128,21 @@ describe('computeMenuLayout', () => {
     }
   });
 });
+
+describe('surrender button', () => {
+  const { tinyButtonWidth: w, tinyButtonHeight: h } = tokens.sizes;
+  const s = layout.surrender;
+
+  it('sits on the Target title line, right-aligned with the grid', () => {
+    expect(s.x + w / 2).toBe(layout.target.originX + layout.gridPixels);
+    expect(s.y - h / 2).toBeGreaterThanOrEqual(layout.target.titleY);
+  });
+
+  it('stays above the column labels and grid', () => {
+    expect(s.y + h / 2).toBeLessThanOrEqual(layout.target.originY - tokens.sizes.labelGutter);
+  });
+
+  it('leaves room on the left for the section title', () => {
+    expect(s.x - w / 2).toBeGreaterThan(layout.target.originX + layout.gridPixels / 2);
+  });
+});

@@ -25,6 +25,12 @@ export const tokens = {
     loadingBarWidth: 240,
     loadingBarHeight: 8,
     selectedStroke: 3,
+    tinyButtonWidth: 104,
+    tinyButtonHeight: 24,
+    revealedAlpha: 0.55,
+    overlayAlpha: 0.75,
+    dialogWidth: 320,
+    dialogHeight: 168,
   },
   spacing: {
     margin: 24,
@@ -42,5 +48,6 @@ export const tokens = {
   timings: {
     aiDelayMs: 600,
     gameOverDelayMs: 1200,
+    surrenderRevealMs: 2000,
   },
 } as const;

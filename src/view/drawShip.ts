@@ -15,6 +15,7 @@ export function drawShip(
   grid: GridLayout,
   ship: PlacedShip,
   sunk: boolean,
+  revealed = false,
 ): Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle {
   const inset = tokens.sizes.shipInset;
   const { colors, id } = activeTheme();
@@ -31,14 +32,18 @@ export function drawShip(
     const image = scene.add.image(centreX, centreY, key).setDisplaySize(length, thickness);
     if (!horizontal) image.setAngle(90);
     if (sunk) image.setTint(colors.shipSunk);
+    // Revealed after the game: faded, so it reads differently from ships actually sunk.
+    if (revealed) image.setAlpha(tokens.sizes.revealedAlpha);
     return image;
   }
 
-  return scene.add.rectangle(
-    centreX,
-    centreY,
-    horizontal ? length : thickness,
-    horizontal ? thickness : length,
-    sunk ? colors.shipSunk : colors.ship,
-  );
+  return scene.add
+    .rectangle(
+      centreX,
+      centreY,
+      horizontal ? length : thickness,
+      horizontal ? thickness : length,
+      sunk ? colors.shipSunk : colors.ship,
+    )
+    .setAlpha(revealed ? tokens.sizes.revealedAlpha : 1);
 }
