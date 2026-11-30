@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Placeholder: seamless pirate sea tile (edges match so tiles join). -->
+  <rect width="64" height="64" fill="#1d5e6b"/>
+  <g fill="none" stroke="#2f7f8c" stroke-width="2" stroke-linecap="round">
+    <path d="M4 16 q6 -6 12 0 q-4 4 -8 1"/>
+    <path d="M36 28 q6 -6 12 0 q-4 4 -8 1"/>
+    <path d="M14 48 q6 -6 12 0 q-4 4 -8 1"/>
+    <path d="M44 58 q6 -6 12 0"/>
+  </g>
+</svg>

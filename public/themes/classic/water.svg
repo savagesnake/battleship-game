@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Placeholder: seamless water tile (edges match so tiles join). -->
+  <rect width="64" height="64" fill="#1e4d7a"/>
+  <g fill="none" stroke="#2c6396" stroke-width="2" stroke-linecap="round">
+    <path d="M0 18 Q8 12 16 18 T32 18 T48 18 T64 18"/>
+    <path d="M0 46 Q8 40 16 46 T32 46 T48 46 T64 46"/>
+  </g>
+</svg>

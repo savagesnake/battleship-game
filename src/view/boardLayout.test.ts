@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOARD_SIZE } from '../game/constants';
-import { theme } from '../theme';
-import { cellAt, cellCenter, computeLayout, layout, placementLayout, type LayoutTokens } from './boardLayout';
+import { tokens } from '../theme';
+import { cellAt, cellCenter, computeLayout, layout, menuLayout, placementLayout, type LayoutTokens } from './boardLayout';
 
 const bottomOf = (grid: { originY: number }) => grid.originY + layout.gridPixels;
 
@@ -13,8 +13,8 @@ describe('computeLayout', () => {
 
   it('leaves room for labels and titles above each grid', () => {
     for (const grid of [layout.target, layout.ocean]) {
-      expect(grid.originY - grid.titleY).toBe(theme.spacing.sectionTitleHeight + theme.sizes.labelGutter);
-      expect(grid.originX).toBeGreaterThanOrEqual(theme.sizes.labelGutter);
+      expect(grid.originY - grid.titleY).toBe(tokens.spacing.sectionTitleHeight + tokens.sizes.labelGutter);
+      expect(grid.originX).toBeGreaterThanOrEqual(tokens.sizes.labelGutter);
     }
   });
 
@@ -28,12 +28,12 @@ describe('computeLayout', () => {
   it('fits both status lines inside the status area', () => {
     const [first, second] = layout.status.lines;
     expect(second).toBeGreaterThan(first);
-    expect(first - theme.spacing.statusLineHeight / 2).toBeGreaterThanOrEqual(layout.status.y);
-    expect(second + theme.spacing.statusLineHeight / 2).toBeLessThanOrEqual(layout.status.y + layout.status.height);
+    expect(first - tokens.spacing.statusLineHeight / 2).toBeGreaterThanOrEqual(layout.status.y);
+    expect(second + tokens.spacing.statusLineHeight / 2).toBeLessThanOrEqual(layout.status.y + layout.status.height);
   });
 
   it('reflows when cellSize changes', () => {
-    const bigger: LayoutTokens = { ...theme, sizes: { ...theme.sizes, cellSize: theme.sizes.cellSize * 2 } };
+    const bigger: LayoutTokens = { ...tokens, sizes: { ...tokens.sizes, cellSize: tokens.sizes.cellSize * 2 } };
     const big = computeLayout(bigger);
     expect(big.gridPixels).toBe(layout.gridPixels * 2);
     expect(big.width - layout.width).toBe(layout.gridPixels);
@@ -64,7 +64,7 @@ describe('cellCenter / cellAt', () => {
 
 describe('computePlacementLayout', () => {
   const p = placementLayout;
-  const { smallButtonWidth: bw, smallButtonHeight: bh } = theme.sizes;
+  const { smallButtonWidth: bw, smallButtonHeight: bh } = tokens.sizes;
 
   it('stacks grid, picker, buttons and hint without overlap', () => {
     const gridBottom = p.grid.originY + layout.gridPixels;
@@ -92,6 +92,39 @@ describe('computePlacementLayout', () => {
   });
 
   it('fits inside the canvas', () => {
-    expect(p.hint.y).toBeLessThan(layout.height - theme.spacing.margin);
+    expect(p.hint.y).toBeLessThan(layout.height - tokens.spacing.margin);
+  });
+});
+
+describe('computeMenuLayout', () => {
+  const m = menuLayout;
+  const { buttonHeight, smallButtonWidth, smallButtonHeight, pickerShipHeight } = tokens.sizes;
+
+  it('stacks title, mode buttons, theme label, theme buttons and previews top to bottom', () => {
+    const [firstMode, lastMode] = [m.modeButtons[0], m.modeButtons[m.modeButtons.length - 1]];
+    const [themeButton, preview] = [m.themeButtons[0], m.themePreviews[0]];
+    if (!firstMode || !lastMode || !themeButton || !preview) throw new Error('missing layout entries');
+    expect(m.title.y + tokens.spacing.titleLineHeight / 2).toBeLessThan(firstMode.y - buttonHeight / 2);
+    expect(lastMode.y + buttonHeight / 2).toBeLessThan(m.themeLabel.y);
+    expect(m.themeLabel.y).toBeLessThan(themeButton.y - smallButtonHeight / 2);
+    expect(preview.y - pickerShipHeight / 2).toBeGreaterThan(themeButton.y + smallButtonHeight / 2);
+  });
+
+  it('puts the theme buttons side by side without touching', () => {
+    const [a, b] = m.themeButtons;
+    if (!a || !b) throw new Error('expected two theme buttons');
+    expect(a.y).toBe(b.y);
+    expect(b.x - a.x).toBeGreaterThan(smallButtonWidth);
+  });
+
+  it('fits inside the canvas', () => {
+    const preview = m.themePreviews[0];
+    if (!preview) throw new Error('missing preview');
+    expect(m.title.y - tokens.spacing.titleLineHeight / 2).toBeGreaterThan(0);
+    expect(preview.y + pickerShipHeight / 2).toBeLessThan(layout.height);
+    for (const b of m.themeButtons) {
+      expect(b.x - smallButtonWidth / 2).toBeGreaterThanOrEqual(0);
+      expect(b.x + smallButtonWidth / 2).toBeLessThanOrEqual(layout.width);
+    }
   });
 });

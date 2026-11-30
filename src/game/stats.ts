@@ -17,7 +17,3 @@ export function statsFor(state: GameState, player: PlayerId): PlayerStats {
 export function formatAccuracy(accuracy: number): string {
   return `${Math.round(accuracy * 100)}%`;
 }
-
-export function formatStats(label: string, stats: PlayerStats): string {
-  return `${label} — shots: ${stats.shots} · hits: ${stats.hits} · accuracy: ${formatAccuracy(stats.accuracy)}`;
-}

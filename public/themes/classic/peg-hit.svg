@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Placeholder: hit marker (explosion). Transparent background. -->
+  <path d="M32 6 L38 22 L54 14 L44 28 L60 34 L43 38 L50 54 L35 44 L28 60 L25 43 L9 50 L19 36 L4 28 L21 25 L14 10 L28 21 Z"
+        fill="#ffb347" stroke="#c0392b" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="10" fill="#d93636"/>
+</svg>

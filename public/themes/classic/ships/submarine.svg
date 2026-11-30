@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="64" viewBox="0 0 192 64">
+  <!-- Placeholder: submarine, bow right. -->
+  <rect x="6" y="20" width="180" height="24" rx="12" fill="#3f4850" stroke="#23292e" stroke-width="2"/>
+  <rect x="96" y="12" width="28" height="12" rx="4" fill="#4d5761" stroke="#23292e" stroke-width="2"/>
+  <path d="M108 12 V6" stroke="#23292e" stroke-width="2"/>
+  <path d="M10 32 L2 24 V40 Z" fill="#23292e"/>
+</svg>

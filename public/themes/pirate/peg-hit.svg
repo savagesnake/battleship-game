@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Placeholder: hit marker (cannon fire). Transparent background. -->
+  <path d="M32 6 C40 18 52 20 46 34 C56 34 52 50 40 54 C36 60 28 60 24 54 C12 50 8 36 18 32 C14 20 26 18 32 6 Z"
+        fill="#ff9a2e" stroke="#b33a12" stroke-width="2"/>
+  <path d="M32 20 C36 28 42 30 38 38 C36 44 28 44 26 38 C22 30 30 28 32 20 Z" fill="#ffd36b"/>
+  <circle cx="32" cy="40" r="7" fill="#2b2b2b"/>
+</svg>

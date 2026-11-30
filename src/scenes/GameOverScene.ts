@@ -1,9 +1,12 @@
 import Phaser from 'phaser';
-import { formatStats } from '../game/stats';
+import { formatAccuracy } from '../game/stats';
 import { GameOverSchema, type GameOver } from '../schemas/gameOver';
-import { theme } from '../theme';
+import { tokens } from '../theme';
+import { activeTheme } from '../themes/activeTheme';
+import { applyThemeBackground } from '../view/applyThemeBackground';
 import { layout } from '../view/boardLayout';
 import { drawButton } from '../view/drawButton';
+import { fitText } from '../view/fitText';
 
 // Game over (SPEC §5.3): winner, simple stats, Play again / Main menu.
 export class GameOverScene extends Phaser.Scene {
@@ -25,36 +28,48 @@ export class GameOverScene extends Phaser.Scene {
       return;
     }
     const { mode, winner, stats } = this.result;
-    const { fonts, colors, sizes, spacing } = theme;
+    applyThemeBackground(this);
+    const { fonts, colors, text } = activeTheme();
+    const { sizes, spacing } = tokens;
     const centreX = layout.width / 2;
     const centreY = layout.height / 2;
     const statsStyle = { fontFamily: fonts.family, fontSize: fonts.labelSize, color: colors.textMuted };
 
     const statsTop = centreY - spacing.titleGap;
-    this.add
-      .text(centreX, statsTop - spacing.titleGap, winner === 'player1' ? 'You win!' : 'The computer wins', {
-        fontFamily: fonts.family,
-        fontSize: fonts.titleSize,
-        color: colors.text,
-      })
-      .setOrigin(0.5);
-    this.add.text(centreX, statsTop, formatStats('You', stats.player1), statsStyle).setOrigin(0.5);
-    this.add
-      .text(centreX, statsTop + spacing.statusLineHeight, formatStats('Computer', stats.player2), statsStyle)
-      .setOrigin(0.5);
+    const maxWidth = layout.width - spacing.margin * 2;
+    const titleText = winner === 'player1' ? text.winTitle : text.loseTitle;
+    fitText(
+      this.add
+        .text(centreX, statsTop - spacing.titleGap, titleText, {
+          fontFamily: fonts.family,
+          fontSize: fonts.titleSize,
+          color: colors.text,
+        })
+        .setOrigin(0.5),
+      maxWidth,
+    );
+    const statsLine = (who: string, player: 'player1' | 'player2') =>
+      text.statsLine(who, stats[player], formatAccuracy(stats[player].accuracy));
+    fitText(this.add.text(centreX, statsTop, statsLine(text.you, 'player1'), statsStyle).setOrigin(0.5), maxWidth);
+    fitText(
+      this.add
+        .text(centreX, statsTop + spacing.statusLineHeight, statsLine(text.opponent, 'player2'), statsStyle)
+        .setOrigin(0.5),
+      maxWidth,
+    );
 
     const firstButtonY = centreY + spacing.titleGap + sizes.buttonHeight / 2;
     drawButton(this, {
       x: centreX,
       y: firstButtonY,
-      label: 'Play again',
+      label: text.playAgain,
       enabled: true,
       onClick: () => this.scene.start('Placement', { mode }),
     });
     drawButton(this, {
       x: centreX,
       y: firstButtonY + sizes.buttonHeight + spacing.buttonGap,
-      label: 'Main menu',
+      label: text.mainMenu,
       enabled: true,
       onClick: () => this.scene.start('Menu'),
     });

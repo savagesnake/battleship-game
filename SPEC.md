@@ -20,6 +20,7 @@ This is a rebuild of the earlier [simple-battleship](https://github.com/savagesn
 - Hot-seat (two players sharing one device) is dropped. vs Player will be online instead.
 - The main menu lists vs Player as a disabled option labelled "Coming soon"; selecting it does nothing. No other vs Player UI is built in v1.
 - The game logic must still be structured so online play can be added later without rewriting `src/game/` (see §9.1).
+- Put all three the game mode options together on the main starting screen so players can configure their entire match before it begins. the game mode choices (Player vs. Computer,  Player vs. Player and Theme Selection ).
 
 ## 3. Board
 
@@ -102,33 +103,57 @@ Total: 17 cells per fleet.
 
 ## 7. Screens / flow
 
-1. **Main menu** — title, a *vs Computer* button that starts Placement, and a disabled *vs Player — Coming soon* option (see §2).
+0. **Boot** — loads every theme's art with a progress bar (§8).
+1. **Main menu** — title, a *vs Computer* button that starts Placement, a disabled *vs Player — Coming soon* option (see §2), and the theme picker (§8.1).
 2. **Placement** — the human places their fleet; the computer places its fleet randomly.
 3. **Battle** — target grid on top, ocean grid below, status message area, whose-turn indicator.
 4. **Game over** — winner, stats, Play again / Main menu.
 
 ## 8. Visuals and theming
 
-v1 visuals are deliberately minimal: flat coloured rectangles for cells and ships, circles for pegs, system font for text. No art assets are required.
+Post-MVP, the game uses **sprite art per theme**, with flat drawn shapes as a fallback. The look is defined by a theme (colours, fonts, player-facing text and art), and the layout is shared by all themes.
 
-To keep restyling cheap later:
+- **Where things live:**
+  - shared sizes, spacing and timings: `src/theme.ts`
+  - each theme's colours, fonts, text and art paths: `src/themes/`
+  - art files: `public/themes/<theme>/`, with the art brief in `public/themes/README.md`
+  - No hard-coded colours, sizes, fonts or player-facing text in scenes or game logic.
+- **Sprites:** one image per ship, drawn horizontal with the bow pointing right and rotated 90° for vertical ships; a seamless water tile per cell; hit and miss marker images. Art is drawn at 64 px per cell. Sunk ships are tinted with the theme's `shipSunk` colour.
+- **Loading:** a Boot scene preloads every theme's art before the menu, with a progress bar.
+- **Fallback:** if an image is missing, that piece is drawn as a flat shape (rectangle ship, flat water, circle peg) and a warning is logged; the game keeps working. Unit tests fail on missing art so it's caught before deploy.
+- Rendering goes through the view helpers (`drawCell`, `drawPeg`, `drawShip`, …), the only code that draws.
+- Board layout (cell size, grid offsets) is computed from the shared tokens, so changing cell size reflows the layout.
+- Game logic never imports Phaser or themes. Text it produces (announcements) uses wording passed in from the theme.
 
-- **All colours, sizes, fonts, spacing, and timings live in one theme file** (e.g. `src/theme.ts`). No hard-coded colours or pixel sizes in scenes or game logic.
-- Rendering goes through small view helpers (e.g. `drawCell`, `drawPeg`, `drawShip`) so swapping rectangles for sprites later touches only those helpers.
-- Board layout (cell size, grid offsets) is computed from theme values, so changing cell size reflows the layout.
-- Game logic never imports Phaser. Scenes read state and render it; they don't own the rules.
-
-Default v1 palette (placeholder, to be replaced):
+Colour tokens every theme defines (excerpt):
 
 | Token | Use |
 |---|---|
-| `water` | empty cell |
+| `water` | empty cell (fallback when there's no water tile) |
 | `gridLine` | cell borders |
-| `ship` | own ship cells |
-| `shipSunk` | sunk ship cells / outline |
-| `pegHit` | red peg |
-| `pegMiss` | white peg |
+| `ship` | ship fill (fallback when there's no ship image) |
+| `shipSunk` | tint for sunk ships |
+| `pegHit` / `pegMiss` | marker colours (fallback when there are no marker images) |
 | `previewValid` / `previewInvalid` | placement preview |
+
+### 8.1 Themes
+
+The player picks a theme on the main menu: two buttons, **Classic** and **Pirate**, each with a small ship preview, the current one outlined. Picking one restyles the game straight away. Every visit starts on **Classic**; the choice isn't saved (§12). Themes change only the look and wording: rules, ship lengths and layout are identical.
+
+| | Classic | Pirate |
+|---|---|---|
+| Look | Modern warships, navy blues | Wooden sailing ships, teal sea, parchment and wood |
+| Font | System sans-serif | Serif (Georgia) |
+| 5-cell ship | Carrier | Galleon |
+| 4-cell ship | Battleship | Frigate |
+| 3-cell ship | Cruiser | Brigantine |
+| 3-cell ship | Submarine | Schooner |
+| 2-cell ship | Destroyer | Sloop |
+| Miss / hit / sunk | "Miss" / "Hit — Cruiser" / "You sank my Cruiser!" | "Splash! Ye missed" / "Ye struck me Brigantine!" / "Arr, ye sank me Brigantine!" |
+| Turn line | "Your turn — fire at the Target grid" / "Computer is aiming…" | "Yer turn, Cap'n — fire on enemy waters" / "The enemy be takin’ aim…" |
+| Game over | "You win!" / "The computer wins" | "Victory, Cap'n!" / "Sent to Davy Jones" |
+
+All player-facing text lives in the theme (`src/themes/<theme>.ts`). Long themed lines shrink to fit rather than run off screen. Adding a theme means adding its id, a theme file and its art folder.
 
 ## 9. Architecture (summary)
 

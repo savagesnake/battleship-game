@@ -7,13 +7,15 @@ import { statsFor } from '../game/stats';
 import type { GameState } from '../schemas/game';
 import type { GameOver } from '../schemas/gameOver';
 import { GameSetupSchema } from '../schemas/gameSetup';
-import { theme } from '../theme';
+import { tokens } from '../theme';
+import { activeTheme } from '../themes/activeTheme';
+import { applyThemeBackground } from '../view/applyThemeBackground';
 import { cellAt, layout } from '../view/boardLayout';
 import { drawGrid } from '../view/drawGrid';
+import { fitText } from '../view/fitText';
 
 const HUMAN = 'player1';
 const COMPUTER = 'player2';
-const COMPUTER_NAME = 'Computer';
 
 // Battle (SPEC §5). Rules live in game/game.ts; this scene renders the human's view and forwards clicks.
 export class BattleScene extends Phaser.Scene {
@@ -39,6 +41,7 @@ export class BattleScene extends Phaser.Scene {
       this.scene.start('Menu');
       return;
     }
+    applyThemeBackground(this);
     this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
       const coord = cellAt(layout.target, pointer.x, pointer.y);
       if (coord) this.humanFires(coord);
@@ -56,7 +59,7 @@ export class BattleScene extends Phaser.Scene {
     this.redraw();
     if (this.state.winner) this.finishGame();
     else if (this.state.turn === COMPUTER) {
-      this.time.delayedCall(theme.timings.aiDelayMs, () => this.computerFires());
+      this.time.delayedCall(tokens.timings.aiDelayMs, () => this.computerFires());
     }
   }
 
@@ -82,7 +85,7 @@ export class BattleScene extends Phaser.Scene {
       winner: state.winner,
       stats: { player1: statsFor(state, 'player1'), player2: statsFor(state, 'player2') },
     };
-    this.time.delayedCall(theme.timings.gameOverDelayMs, () => this.scene.start('GameOver', { result }));
+    this.time.delayedCall(tokens.timings.gameOverDelayMs, () => this.scene.start('GameOver', { result }));
   }
 
   private redraw(): void {
@@ -90,34 +93,33 @@ export class BattleScene extends Phaser.Scene {
     this.layer?.destroy();
     const view = viewFor(this.state, HUMAN);
     const { status } = layout;
+    const { text, fonts, colors } = activeTheme();
     const turnText = this.state.winner
       ? this.state.winner === HUMAN
-        ? 'You sank the whole fleet!'
-        : 'Your fleet has been sunk'
+        ? text.youSankFleet
+        : text.yourFleetSunk
       : this.state.turn === HUMAN
-        ? 'Your turn — fire at the Target grid'
-        : 'Computer is aiming…';
-    const shotText = this.lastOutcome ? shotStatus(this.lastOutcome, HUMAN, COMPUTER_NAME) : '';
+        ? text.yourTurn
+        : text.opponentAiming;
+    const shotText = this.lastOutcome ? shotStatus(this.lastOutcome, HUMAN, text) : '';
     const [shotLineY, turnLineY] = status.lines;
     const centreX = status.x + status.width / 2;
 
     this.layer = this.add.container(0, 0, [
-      drawGrid(this, layout.target, 'Target', targetBoard(view)),
-      drawGrid(this, layout.ocean, 'Your fleet', oceanBoard(view)),
-      this.add
-        .text(centreX, shotLineY, shotText, {
-          fontFamily: theme.fonts.family,
-          fontSize: theme.fonts.bodySize,
-          color: theme.colors.text,
-        })
-        .setOrigin(0.5),
-      this.add
-        .text(centreX, turnLineY, turnText, {
-          fontFamily: theme.fonts.family,
-          fontSize: theme.fonts.labelSize,
-          color: theme.colors.textMuted,
-        })
-        .setOrigin(0.5),
+      drawGrid(this, layout.target, text.targetTitle, targetBoard(view)),
+      drawGrid(this, layout.ocean, text.fleetTitle, oceanBoard(view)),
+      fitText(
+        this.add
+          .text(centreX, shotLineY, shotText, { fontFamily: fonts.family, fontSize: fonts.bodySize, color: colors.text })
+          .setOrigin(0.5),
+        layout.width - tokens.spacing.margin,
+      ),
+      fitText(
+        this.add
+          .text(centreX, turnLineY, turnText, { fontFamily: fonts.family, fontSize: fonts.labelSize, color: colors.textMuted })
+          .setOrigin(0.5),
+        layout.width - tokens.spacing.margin,
+      ),
     ]);
   }
 }

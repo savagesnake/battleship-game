@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../schemas/game';
 import { DEMO_VIEW } from './demoView';
-import { formatAccuracy, formatStats, statsFor } from './stats';
+import { formatAccuracy, statsFor } from './stats';
 
 const withShots = (results: ('hit' | 'miss')[]): GameState => ({
   mode: 'vsComputer',
@@ -29,11 +29,5 @@ describe('formatAccuracy', () => {
     expect(formatAccuracy(1)).toBe('100%');
     expect(formatAccuracy(17 / 42)).toBe('40%');
     expect(formatAccuracy(2 / 3)).toBe('67%');
-  });
-});
-
-describe('formatStats', () => {
-  it('formats one line', () => {
-    expect(formatStats('You', { shots: 42, hits: 17, accuracy: 17 / 42 })).toBe('You — shots: 42 · hits: 17 · accuracy: 40%');
   });
 });

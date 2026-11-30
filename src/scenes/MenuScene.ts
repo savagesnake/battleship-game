@@ -1,8 +1,13 @@
 import Phaser from 'phaser';
 import { GAME_MODES } from '../game/modes';
-import { theme } from '../theme';
-import { layout } from '../view/boardLayout';
+import { ThemeIdSchema } from '../schemas/theme';
+import { tokens } from '../theme';
+import { activeTheme, setActiveTheme, THEMES } from '../themes/activeTheme';
+import { assetKey } from '../themes/assets';
+import { applyThemeBackground } from '../view/applyThemeBackground';
+import { layout, menuLayout } from '../view/boardLayout';
 import { drawButton } from '../view/drawButton';
+import { fitText } from '../view/fitText';
 
 export class MenuScene extends Phaser.Scene {
   constructor() {
@@ -10,35 +15,59 @@ export class MenuScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { sizes, spacing, fonts, colors } = theme;
-    const centerX = layout.width / 2;
+    applyThemeBackground(this);
+    const { fonts, colors, text, id: currentTheme } = activeTheme();
+    const { sizes } = tokens;
+    const { title, modeButtons, themeLabel, themeButtons, themePreviews } = menuLayout;
 
-    const buttonsHeight =
-      GAME_MODES.length * sizes.buttonHeight + (GAME_MODES.length - 1) * spacing.buttonGap;
-    const title = this.add
-      .text(centerX, 0, 'Battleship', {
-        fontFamily: fonts.family,
-        fontSize: fonts.titleSize,
-        color: colors.text,
-      })
-      .setOrigin(0.5, 0);
-
-    // Centre title + buttons as one block.
-    const blockHeight = title.height + spacing.titleGap + buttonsHeight;
-    const top = (layout.height - blockHeight) / 2;
-    title.setY(top);
-
-    const firstButtonY = top + title.height + spacing.titleGap + sizes.buttonHeight / 2;
+    fitText(
+      this.add
+        .text(title.x, title.y, text.title, { fontFamily: fonts.family, fontSize: fonts.titleSize, color: colors.text })
+        .setOrigin(0.5),
+      layout.width - tokens.spacing.margin * 2,
+    );
 
     GAME_MODES.forEach((option, index) => {
+      const at = modeButtons[index];
+      if (!at) return;
       drawButton(this, {
-        x: centerX,
-        y: firstButtonY + index * (sizes.buttonHeight + spacing.buttonGap),
-        label: option.label,
+        ...at,
+        label: text.modeLabels[option.mode],
         enabled: option.available,
-        badge: option.available ? undefined : 'Coming soon',
+        badge: option.available ? undefined : text.comingSoon,
         onClick: () => this.scene.start('Placement', { mode: option.mode }),
       });
+    });
+
+    this.add
+      .text(themeLabel.x, themeLabel.y, text.themeLabel, {
+        fontFamily: fonts.family,
+        fontSize: fonts.labelSize,
+        color: colors.textMuted,
+      })
+      .setOrigin(0.5);
+
+    // Theme picker (SPEC §8.1): switching restarts the menu so everything restyles at once.
+    ThemeIdSchema.options.forEach((id, index) => {
+      const at = themeButtons[index];
+      const previewAt = themePreviews[index];
+      if (!at || !previewAt) return;
+      drawButton(this, {
+        ...at,
+        size: 'small',
+        label: THEMES[id].label,
+        enabled: true,
+        selected: id === currentTheme,
+        onClick: () => {
+          if (id === currentTheme) return;
+          setActiveTheme(id);
+          this.scene.restart();
+        },
+      });
+      const previewKey = assetKey(id, 'ship', 'Carrier');
+      if (this.textures.exists(previewKey)) {
+        this.add.image(previewAt.x, previewAt.y, previewKey).setDisplaySize(sizes.pickerShipHeight * 5, sizes.pickerShipHeight);
+      }
     });
   }
 }
