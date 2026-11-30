@@ -1,8 +1,8 @@
 import { BOARD_SIZE } from '../game/constants';
 import type { Coord } from '../schemas/coord';
-import { theme } from '../theme';
+import { tokens as sharedTokens } from '../theme';
 
-/** The subset of theme tokens layout depends on, so tests can try other sizes. */
+/** The subset of shared tokens layout depends on, so tests can try other sizes. */
 export interface LayoutTokens {
   sizes: {
     cellSize: number;
@@ -47,7 +47,7 @@ export interface Layout {
  * Each grid block = section title, column labels, then the grid; row labels sit in a left gutter.
  * Everything derives from theme tokens, so changing cellSize reflows the whole screen (SPEC §8).
  */
-export function computeLayout(tokens: LayoutTokens = theme): Layout {
+export function computeLayout(tokens: LayoutTokens = sharedTokens): Layout {
   const { cellSize, labelGutter } = tokens.sizes;
   const { margin, gridGap, sectionTitleHeight, statusHeight, statusLineHeight } = tokens.spacing;
   const gridPixels = BOARD_SIZE * cellSize;
@@ -127,7 +127,7 @@ export interface Point {
  * Placement screen (SPEC §4.3): the player's grid in the top slot, then the ship picker,
  * a 2×2 block of buttons and a hint line. Uses the same canvas as Battle.
  */
-export function computePlacementLayout(tokens: LayoutTokens = theme, shipCount = 5): PlacementLayout {
+export function computePlacementLayout(tokens: LayoutTokens = sharedTokens, shipCount = 5): PlacementLayout {
   const base = computeLayout(tokens);
   const { pickerRowHeight, smallButtonWidth, smallButtonHeight } = tokens.sizes;
   const { sectionGap, buttonGap } = tokens.spacing;

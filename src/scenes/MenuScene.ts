@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { GAME_MODES } from '../game/modes';
-import { theme } from '../theme';
+import { tokens } from '../theme';
+import { activeTheme } from '../themes/activeTheme';
+import { applyThemeBackground } from '../view/applyThemeBackground';
 import { layout } from '../view/boardLayout';
 import { drawButton } from '../view/drawButton';
 
@@ -10,13 +12,15 @@ export class MenuScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { sizes, spacing, fonts, colors } = theme;
+    applyThemeBackground(this);
+    const { fonts, colors, text } = activeTheme();
+    const { sizes, spacing } = tokens;
     const centerX = layout.width / 2;
 
     const buttonsHeight =
       GAME_MODES.length * sizes.buttonHeight + (GAME_MODES.length - 1) * spacing.buttonGap;
     const title = this.add
-      .text(centerX, 0, 'Battleship', {
+      .text(centerX, 0, text.title, {
         fontFamily: fonts.family,
         fontSize: fonts.titleSize,
         color: colors.text,
@@ -36,7 +40,7 @@ export class MenuScene extends Phaser.Scene {
         y: firstButtonY + index * (sizes.buttonHeight + spacing.buttonGap),
         label: option.label,
         enabled: option.available,
-        badge: option.available ? undefined : 'Coming soon',
+        badge: option.available ? undefined : text.comingSoon,
         onClick: () => this.scene.start('Placement', { mode: option.mode }),
       });
     });

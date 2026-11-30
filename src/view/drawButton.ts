@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { theme } from '../theme';
+import { tokens } from '../theme';
+import { activeTheme } from '../themes/activeTheme';
 
 export interface ButtonOptions {
   x: number;
@@ -16,7 +17,8 @@ export interface ButtonOptions {
 /** Flat rectangle button. Disabled buttons are not interactive at all, so they can't feel half-working. */
 export function drawButton(scene: Phaser.Scene, options: ButtonOptions): Phaser.GameObjects.Container {
   const { x, y, label, enabled, badge, onClick, size = 'normal' } = options;
-  const { colors, sizes, fonts } = theme;
+  const { colors, fonts } = activeTheme();
+  const { sizes } = tokens;
   const width = size === 'small' ? sizes.smallButtonWidth : sizes.buttonWidth;
   const height = size === 'small' ? sizes.smallButtonHeight : sizes.buttonHeight;
 

@@ -16,26 +16,20 @@ import {
 import type { Coord } from '../schemas/coord';
 import { GameModeSchema, type GameMode } from '../schemas/gameMode';
 import type { GameSetup } from '../schemas/gameSetup';
-import { theme } from '../theme';
+import { activeTheme } from '../themes/activeTheme';
+import { applyThemeBackground } from '../view/applyThemeBackground';
 import { cellAt, placementLayout } from '../view/boardLayout';
 import { drawButton } from '../view/drawButton';
 import { drawGrid } from '../view/drawGrid';
 import { drawPreview } from '../view/drawPreview';
 import { drawShipOption, type ShipOptionState } from '../view/drawShipOption';
 
-const HINT_DEFAULT = 'Select a ship · R to rotate · click to place';
-const HINT_ALL_PLACED = 'All ships placed — press Ready';
-const ERROR_HINTS: Record<PlacementError, string> = {
-  'out-of-bounds': "Doesn't fit on the board",
-  overlap: 'Overlaps another ship',
-  'already-placed': 'That ship is already placed',
-};
 
 // Placement screen (SPEC §4.3). Rules live in game/placementState; this scene renders and forwards input.
 export class PlacementScene extends Phaser.Scene {
   private mode: GameMode = 'vsComputer';
   private state: PlacementState = initialPlacement();
-  private hint = HINT_DEFAULT;
+  private hint = '';
   private hintIsError = false;
   private hovered: Coord | null = null;
   private staticLayer: Phaser.GameObjects.Container | null = null;
@@ -56,6 +50,7 @@ export class PlacementScene extends Phaser.Scene {
   }
 
   create(): void {
+    applyThemeBackground(this);
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
       this.hovered = cellAt(placementLayout.grid, pointer.x, pointer.y);
       this.redrawPreview();
@@ -81,16 +76,18 @@ export class PlacementScene extends Phaser.Scene {
 
   private setHint(error: PlacementError | null): void {
     this.hintIsError = error !== null;
-    if (error) this.hint = ERROR_HINTS[error];
-    else this.hint = isReady(this.state) ? HINT_ALL_PLACED : HINT_DEFAULT;
+    const { text } = activeTheme();
+    if (error) this.hint = text.placementErrors[error];
+    else this.hint = isReady(this.state) ? text.hintAllPlaced : text.hintDefault;
   }
 
   private redraw(): void {
     this.staticLayer?.destroy();
     const { grid, pickerRows, buttons, hint } = placementLayout;
+    const { text, fonts, colors } = activeTheme();
     const objects: Phaser.GameObjects.GameObject[] = [];
 
-    objects.push(drawGrid(this, grid, 'Place your fleet', oceanBoard(startingView(this.state.fleet))));
+    objects.push(drawGrid(this, grid, text.placementTitle, oceanBoard(startingView(this.state.fleet))));
 
     FLEET.forEach(({ name }, i) => {
       const row = pickerRows[i];
@@ -104,28 +101,28 @@ export class PlacementScene extends Phaser.Scene {
       drawButton(this, {
         ...buttons.rotate,
         size: 'small',
-        label: `Rotate (${this.state.orientation === 'horizontal' ? '↔' : '↕'})`,
+        label: text.rotate(this.state.orientation === 'horizontal' ? '↔' : '↕'),
         enabled: true,
         onClick: () => this.applyState(rotate(this.state)),
       }),
       drawButton(this, {
         ...buttons.randomize,
         size: 'small',
-        label: 'Randomize',
+        label: text.randomize,
         enabled: true,
         onClick: () => this.applyState(randomizePlacement(this.state, Math.random)),
       }),
       drawButton(this, {
         ...buttons.reset,
         size: 'small',
-        label: 'Reset',
+        label: text.reset,
         enabled: true,
         onClick: () => this.applyState(resetPlacement()),
       }),
       drawButton(this, {
         ...buttons.ready,
         size: 'small',
-        label: 'Ready',
+        label: text.ready,
         enabled: isReady(this.state),
         onClick: () => this.startBattle(),
       }),
@@ -134,9 +131,9 @@ export class PlacementScene extends Phaser.Scene {
     objects.push(
       this.add
         .text(hint.x, hint.y, this.hint, {
-          fontFamily: theme.fonts.family,
-          fontSize: theme.fonts.labelSize,
-          color: this.hintIsError ? theme.colors.hintError : theme.colors.hint,
+          fontFamily: fonts.family,
+          fontSize: fonts.labelSize,
+          color: this.hintIsError ? colors.hintError : colors.hint,
         })
         .setOrigin(0.5),
     );

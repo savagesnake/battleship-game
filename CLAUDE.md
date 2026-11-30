@@ -47,7 +47,8 @@ npm run typecheck    # tsc --noEmit
 ```
 src/
   main.ts          # Phaser game config and boot
-  theme.ts         # ALL colours, sizes, fonts, spacing, timings
+  theme.ts         # shared tokens: sizes, spacing, timings (same in every theme)
+  themes/          # per-theme colours, fonts and player-facing text; activeTheme()
   game/            # pure game logic — NO Phaser imports
   schemas/         # Zod schemas + inferred types
   scenes/          # Phaser scenes (Menu, Placement, Battle, GameOver)
@@ -67,7 +68,7 @@ public/            # static assets (none required for v1)
 ## Visuals
 
 - v1 visuals are intentionally simple (flat shapes, no art assets). The goal is easy restyling later.
-- **No hard-coded colours, sizes, or fonts outside `src/theme.ts`.**
+- **No hard-coded colours, sizes, fonts or player-facing text outside `src/theme.ts` (sizes, spacing, timings) and `src/themes/` (colours, fonts, copy).** Game logic never imports themes; text it needs (e.g. announcements) is passed in as data.
 - Drawing goes through `src/view/` helpers so shapes can later be swapped for sprites in one place.
 - Layout is derived from theme values (cell size, gaps), not magic numbers.
 

@@ -1,34 +1,7 @@
-// Single home for every visual token (SPEC §8). Placeholder v1 palette, meant to be replaced.
+// Shared layout tokens: sizes, spacing and timings are the same in every theme so layout stays fixed.
+// Colours, fonts, copy and art live in src/themes/ (SPEC §8).
 
-export const theme = {
-  colors: {
-    background: 0x0b1d2e,
-    water: 0x1e4d7a,
-    gridLine: 0x9cc3e6,
-    ship: 0x7a8794,
-    shipSunk: 0x5a1f1f,
-    pegHit: 0xd93636,
-    pegMiss: 0xf2f2f2,
-    previewValid: 0x3fbf6f,
-    previewInvalid: 0xd93636,
-    text: '#f2f2f2',
-    textMuted: '#9cc3e6',
-    buttonFill: 0x2f6fa8,
-    buttonFillHover: 0x3f85c4,
-    buttonFillDisabled: 0x1a3550,
-    buttonText: '#f2f2f2',
-    buttonTextDisabled: '#5f7f9c',
-    badge: '#e8b84a',
-    label: '#9cc3e6',
-    sectionTitle: '#f2f2f2',
-    pickerSelected: 0x2f6fa8,
-    pickerAvailable: 0x16324d,
-    pickerPlaced: 0x0f2236,
-    pickerText: '#f2f2f2',
-    pickerTextPlaced: '#5f7f9c',
-    hint: '#9cc3e6',
-    hintError: '#ff8a8a',
-  },
+export const tokens = {
   sizes: {
     cellSize: 32,
     gridLineWidth: 1,
@@ -46,15 +19,6 @@ export const theme = {
     pickerPadding: 12,
     previewAlpha: 0.6,
     placedAlpha: 0.4,
-  },
-  fonts: {
-    family: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-    titleSize: '40px',
-    bodySize: '18px',
-    labelSize: '14px',
-    buttonSize: '20px',
-    badgeSize: '12px',
-    sectionTitleSize: '16px',
   },
   spacing: {
     margin: 24,

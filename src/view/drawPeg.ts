@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import type { Coord } from '../schemas/coord';
 import type { ShotResult } from '../schemas/shot';
-import { theme } from '../theme';
+import { tokens } from '../theme';
+import { activeTheme } from '../themes/activeTheme';
 import { cellCenter, type GridLayout } from './boardLayout';
 
 /** Red peg for a hit, white for a miss (SPEC §5.2). */
@@ -12,6 +13,7 @@ export function drawPeg(
   result: ShotResult,
 ): Phaser.GameObjects.Arc {
   const { x, y } = cellCenter(grid, coord);
-  const color = result === 'hit' ? theme.colors.pegHit : theme.colors.pegMiss;
-  return scene.add.circle(x, y, theme.sizes.pegRadius, color);
+  const { colors } = activeTheme();
+  const color = result === 'hit' ? colors.pegHit : colors.pegMiss;
+  return scene.add.circle(x, y, tokens.sizes.pegRadius, color);
 }

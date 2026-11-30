@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { BoardView } from '../game/boardCells';
 import { COLUMN_LABELS, ROW_LABELS } from '../game/coordLabel';
-import { theme } from '../theme';
+import { activeTheme } from '../themes/activeTheme';
 import { cellCenter, layout, type GridLayout } from './boardLayout';
 import { drawCell } from './drawCell';
 import { drawPeg } from './drawPeg';
@@ -17,7 +17,7 @@ export function drawGrid(
   title: string,
   board: BoardView,
 ): Phaser.GameObjects.Container {
-  const { colors, fonts } = theme;
+  const { colors, fonts } = activeTheme();
   const labelStyle = { fontFamily: fonts.family, fontSize: fonts.labelSize, color: colors.label };
   const objects: Phaser.GameObjects.GameObject[] = [];
 
