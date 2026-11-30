@@ -31,6 +31,7 @@ export const classicTheme = {
     pickerTextPlaced: '#5f7f9c',
     hint: '#9cc3e6',
     hintError: '#ff8a8a',
+    panel: 0x13314f,
   },
   fonts: {
     family: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
@@ -84,6 +85,13 @@ export const classicTheme = {
     statsLine: (who, stats, accuracy) => `${who} — shots: ${stats.shots} · hits: ${stats.hits} · accuracy: ${accuracy}`,
     playAgain: 'Play again',
     mainMenu: 'Main menu',
+    surrender: 'Surrender',
+    surrenderConfirmTitle: 'Surrender?',
+    surrenderConfirmBody: 'This counts as a loss.',
+    keepFighting: 'Keep fighting',
+    confirmSurrender: 'Surrender',
+    surrenderedStatus: 'You surrendered — the enemy fleet is revealed',
+    surrenderedTitle: 'You surrendered',
   },
   assets: {
     ships: {

@@ -30,4 +30,5 @@ export const DEMO_VIEW: PlayerView = {
     { coord: { row: 9, col: 6 }, result: 'miss' },
   ],
   sunkEnemyShips: [{ name: 'Destroyer', start: { row: 0, col: 8 }, orientation: 'horizontal' }],
+  revealedEnemyShips: [],
 };

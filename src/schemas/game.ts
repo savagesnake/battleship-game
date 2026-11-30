@@ -15,11 +15,16 @@ export const PlayerStateSchema = z.object({
 });
 export type PlayerState = z.infer<typeof PlayerStateSchema>;
 
+/** Why the game ended: the loser's whole fleet was sunk, or the loser surrendered (SPEC §5.3, §5.4). */
+export const EndReasonSchema = z.enum(['allSunk', 'surrender']);
+export type EndReason = z.infer<typeof EndReasonSchema>;
+
 export const GameStateSchema = z.object({
   mode: GameModeSchema,
   players: z.object({ player1: PlayerStateSchema, player2: PlayerStateSchema }),
   turn: PlayerIdSchema,
   winner: PlayerIdSchema.nullable(),
+  endReason: EndReasonSchema.nullable(),
 });
 export type GameState = z.infer<typeof GameStateSchema>;
 
@@ -31,5 +36,12 @@ export const FireActionSchema = z.object({
 });
 export type FireAction = z.infer<typeof FireActionSchema>;
 
-export const ActionSchema = z.discriminatedUnion('type', [FireActionSchema]);
+/** Quit the game in progress; the opponent wins (SPEC §5.4). Allowed on either player's turn. */
+export const SurrenderActionSchema = z.object({
+  type: z.literal('surrender'),
+  player: PlayerIdSchema,
+});
+export type SurrenderAction = z.infer<typeof SurrenderActionSchema>;
+
+export const ActionSchema = z.discriminatedUnion('type', [FireActionSchema, SurrenderActionSchema]);
 export type Action = z.infer<typeof ActionSchema>;

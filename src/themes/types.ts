@@ -33,6 +33,8 @@ export interface ThemeColors {
   pickerTextPlaced: string;
   hint: string;
   hintError: string;
+  /** Confirm dialog panel. */
+  panel: number;
 }
 
 export interface ThemeFonts {
@@ -73,6 +75,13 @@ export interface ThemeText extends AnnounceText {
   statsLine: (who: string, stats: PlayerStats, accuracy: string) => string;
   playAgain: string;
   mainMenu: string;
+  surrender: string;
+  surrenderConfirmTitle: string;
+  surrenderConfirmBody: string;
+  keepFighting: string;
+  confirmSurrender: string;
+  surrenderedStatus: string;
+  surrenderedTitle: string;
 }
 
 /**

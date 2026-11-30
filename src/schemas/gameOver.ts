@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PlayerIdSchema } from './game';
+import { EndReasonSchema, PlayerIdSchema } from './game';
 import { GameModeSchema } from './gameMode';
 
 export const PlayerStatsSchema = z
@@ -14,6 +14,7 @@ export const PlayerStatsSchema = z
 export const GameOverSchema = z.object({
   mode: GameModeSchema,
   winner: PlayerIdSchema,
+  endReason: EndReasonSchema,
   stats: z.object({ player1: PlayerStatsSchema, player2: PlayerStatsSchema }),
 });
 export type GameOver = z.infer<typeof GameOverSchema>;

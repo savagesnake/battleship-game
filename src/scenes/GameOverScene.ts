@@ -27,7 +27,7 @@ export class GameOverScene extends Phaser.Scene {
       this.scene.start('Menu');
       return;
     }
-    const { mode, winner, stats } = this.result;
+    const { mode, winner, endReason, stats } = this.result;
     applyThemeBackground(this);
     const { fonts, colors, text } = activeTheme();
     const { sizes, spacing } = tokens;
@@ -37,7 +37,12 @@ export class GameOverScene extends Phaser.Scene {
 
     const statsTop = centreY - spacing.titleGap;
     const maxWidth = layout.width - spacing.margin * 2;
-    const titleText = winner === 'player1' ? text.winTitle : text.loseTitle;
+    const titleText =
+      endReason === 'surrender' && winner !== 'player1'
+        ? text.surrenderedTitle
+        : winner === 'player1'
+          ? text.winTitle
+          : text.loseTitle;
     fitText(
       this.add
         .text(centreX, statsTop - spacing.titleGap, titleText, {

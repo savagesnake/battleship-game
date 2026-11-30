@@ -30,6 +30,7 @@ describe('createGame', () => {
     const state = newGame();
     expect(state.turn).toBe('player1');
     expect(state.winner).toBeNull();
+    expect(state.endReason).toBeNull();
     expect(state.players.player1.shots).toEqual([]);
     expect(state.players.player2.shots).toEqual([]);
   });
@@ -180,6 +181,7 @@ describe('applyAction: win condition (SPEC §5.3)', () => {
     const last = fire(state, 'player1', 8, 6);
     expect(last.ok && last.outcome).toMatchObject({ result: 'hit', ship: 'Destroyer', sunk: true, winner: 'player1' });
     expect(last.ok && last.state.winner).toBe('player1');
+    expect(last.ok && last.state.endReason).toBe('allSunk');
     expect(last.ok && last.state.turn).toBe('player1');
   });
 
@@ -200,5 +202,72 @@ describe('applyAction: win condition (SPEC §5.3)', () => {
       if (!state.winner && miss) state = mustFire(state, 'player1', miss.row, miss.col);
     });
     expect(state.winner).toBe('player2');
+  });
+});
+
+describe('applyAction: surrender (SPEC §5.4)', () => {
+  const surrender = (state: GameState, player: 'player1' | 'player2') => applyAction(state, { type: 'surrender', player });
+
+  it('ends the game at once with the opponent as winner', () => {
+    const result = surrender(newGame(), 'player1');
+    expect(result.ok && result.outcome).toEqual({ result: 'surrender', player: 'player1', winner: 'player2' });
+    expect(result.ok && result.state.winner).toBe('player2');
+    expect(result.ok && result.state.endReason).toBe('surrender');
+  });
+
+  it('is allowed while the opponent is taking their turn', () => {
+    const state = mustFire(newGame(), 'player1', 9, 9); // now player2's turn
+    const result = surrender(state, 'player1');
+    expect(result.ok && result.state.winner).toBe('player2');
+  });
+
+  it('keeps the shots taken so far', () => {
+    const state = mustFire(newGame(), 'player1', 0, 5);
+    const result = surrender(state, 'player1');
+    expect(result.ok && result.state.players.player1.shots).toHaveLength(1);
+  });
+
+  it('rejects any move after a surrender', () => {
+    const result = surrender(newGame(), 'player1');
+    if (!result.ok) throw new Error(result.error);
+    expect(fire(result.state, 'player1', 0, 0)).toEqual({ ok: false, error: 'game-over' });
+    expect(fire(result.state, 'player2', 0, 0)).toEqual({ ok: false, error: 'game-over' });
+    expect(surrender(result.state, 'player2')).toEqual({ ok: false, error: 'game-over' });
+  });
+
+  it('cannot surrender a game that is already won', () => {
+    expect(surrender(playUntilSunk(), 'player2')).toEqual({ ok: false, error: 'game-over' });
+  });
+
+  it('never mutates the input state', () => {
+    const state = newGame();
+    const before = structuredClone(state);
+    surrender(state, 'player1');
+    expect(state).toEqual(before);
+  });
+});
+
+describe('viewFor: revealing the enemy fleet after the game (SPEC §5.3, §5.4)', () => {
+  it('reveals nothing while the game is running', () => {
+    const state = mustFire(newGame(), 'player1', 0, 5);
+    expect(viewFor(state, 'player1').revealedEnemyShips).toEqual([]);
+  });
+
+  it('reveals every unsunk enemy ship after a surrender', () => {
+    let state = newGame();
+    state = mustFire(state, 'player1', 8, 5);
+    state = mustFire(state, 'player2', 9, 9);
+    state = mustFire(state, 'player1', 8, 6); // enemy Destroyer sunk
+    const result = applyAction(state, { type: 'surrender', player: 'player2' });
+    if (!result.ok) throw new Error(result.error);
+    const view = viewFor(result.state, 'player1');
+    expect(view.sunkEnemyShips.map((s) => s.name)).toEqual(['Destroyer']);
+    expect(view.revealedEnemyShips.map((s) => s.name)).toEqual(['Carrier', 'Battleship', 'Cruiser', 'Submarine']);
+  });
+
+  it('reveals the winner’s remaining ships to the loser after a normal finish', () => {
+    const state = playUntilSunk(); // player1 sank everything
+    expect(viewFor(state, 'player2').revealedEnemyShips).toEqual(fleetA);
+    expect(viewFor(state, 'player1').revealedEnemyShips).toEqual([]);
   });
 });

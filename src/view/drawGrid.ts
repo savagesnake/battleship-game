@@ -43,7 +43,7 @@ export function drawGrid(
   board.cells.forEach((cells, row) =>
     cells.forEach((_, col) => objects.push(...drawCell(scene, grid, { row, col }))),
   );
-  for (const { ship, sunk } of board.ships) objects.push(drawShip(scene, grid, ship, sunk));
+  for (const { ship, sunk, revealed } of board.ships) objects.push(drawShip(scene, grid, ship, sunk, revealed));
   board.cells.forEach((cells, row) =>
     cells.forEach((cell, col) => {
       if (cell.peg !== 'none') objects.push(drawPeg(scene, grid, { row, col }, cell.peg));

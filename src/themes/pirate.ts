@@ -31,6 +31,7 @@ export const pirateTheme = {
     pickerTextPlaced: '#8a7656',
     hint: '#c8b48a',
     hintError: '#ff9a7a',
+    panel: 0x2a1d10,
   },
   fonts: {
     family: 'Georgia, "Times New Roman", serif',
@@ -84,6 +85,13 @@ export const pirateTheme = {
     statsLine: (who, stats, accuracy) => `${who} — cannonballs: ${stats.shots} · hits: ${stats.hits} · aim: ${accuracy}`,
     playAgain: 'Sail again',
     mainMenu: 'Back to port',
+    surrender: 'Surrender',
+    surrenderConfirmTitle: 'Strike yer colours?',
+    surrenderConfirmBody: "Ye'll lose this battle.",
+    keepFighting: "Keep fightin'",
+    confirmSurrender: 'Surrender',
+    surrenderedStatus: 'Ye surrendered — behold the enemy fleet',
+    surrenderedTitle: 'Ye struck yer colours',
   },
   assets: {
     ships: {

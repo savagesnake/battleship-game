@@ -11,6 +11,7 @@ const withShots = (results: ('hit' | 'miss')[]): GameState => ({
   },
   turn: 'player1',
   winner: null,
+  endReason: null,
 });
 
 describe('statsFor', () => {
