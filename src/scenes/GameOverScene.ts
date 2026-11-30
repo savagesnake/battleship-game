@@ -6,6 +6,7 @@ import { activeTheme } from '../themes/activeTheme';
 import { applyThemeBackground } from '../view/applyThemeBackground';
 import { layout } from '../view/boardLayout';
 import { drawButton } from '../view/drawButton';
+import { fitText } from '../view/fitText';
 
 // Game over (SPEC §5.3): winner, simple stats, Play again / Main menu.
 export class GameOverScene extends Phaser.Scene {
@@ -35,17 +36,27 @@ export class GameOverScene extends Phaser.Scene {
     const statsStyle = { fontFamily: fonts.family, fontSize: fonts.labelSize, color: colors.textMuted };
 
     const statsTop = centreY - spacing.titleGap;
-    this.add
-      .text(centreX, statsTop - spacing.titleGap, winner === 'player1' ? text.winTitle : text.loseTitle, {
-        fontFamily: fonts.family,
-        fontSize: fonts.titleSize,
-        color: colors.text,
-      })
-      .setOrigin(0.5);
-    this.add.text(centreX, statsTop, text.statsLine(text.you, stats.player1, formatAccuracy(stats.player1.accuracy)), statsStyle).setOrigin(0.5);
-    this.add
-      .text(centreX, statsTop + spacing.statusLineHeight, text.statsLine(text.opponent, stats.player2, formatAccuracy(stats.player2.accuracy)), statsStyle)
-      .setOrigin(0.5);
+    const maxWidth = layout.width - spacing.margin * 2;
+    const titleText = winner === 'player1' ? text.winTitle : text.loseTitle;
+    fitText(
+      this.add
+        .text(centreX, statsTop - spacing.titleGap, titleText, {
+          fontFamily: fonts.family,
+          fontSize: fonts.titleSize,
+          color: colors.text,
+        })
+        .setOrigin(0.5),
+      maxWidth,
+    );
+    const statsLine = (who: string, player: 'player1' | 'player2') =>
+      text.statsLine(who, stats[player], formatAccuracy(stats[player].accuracy));
+    fitText(this.add.text(centreX, statsTop, statsLine(text.you, 'player1'), statsStyle).setOrigin(0.5), maxWidth);
+    fitText(
+      this.add
+        .text(centreX, statsTop + spacing.statusLineHeight, statsLine(text.opponent, 'player2'), statsStyle)
+        .setOrigin(0.5),
+      maxWidth,
+    );
 
     const firstButtonY = centreY + spacing.titleGap + sizes.buttonHeight / 2;
     drawButton(this, {

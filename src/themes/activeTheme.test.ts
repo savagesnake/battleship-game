@@ -8,7 +8,9 @@ describe('activeTheme', () => {
     expect(activeTheme().id).toBe('classic');
   });
 
-  it('switches to the chosen theme', () => {
+  it('switches to the chosen theme and back', () => {
+    setActiveTheme('pirate');
+    expect(activeTheme()).toBe(THEMES.pirate);
     setActiveTheme('classic');
     expect(activeTheme()).toBe(THEMES.classic);
   });

@@ -12,6 +12,7 @@ import { activeTheme } from '../themes/activeTheme';
 import { applyThemeBackground } from '../view/applyThemeBackground';
 import { cellAt, layout } from '../view/boardLayout';
 import { drawGrid } from '../view/drawGrid';
+import { fitText } from '../view/fitText';
 
 const HUMAN = 'player1';
 const COMPUTER = 'player2';
@@ -107,20 +108,18 @@ export class BattleScene extends Phaser.Scene {
     this.layer = this.add.container(0, 0, [
       drawGrid(this, layout.target, text.targetTitle, targetBoard(view)),
       drawGrid(this, layout.ocean, text.fleetTitle, oceanBoard(view)),
-      this.add
-        .text(centreX, shotLineY, shotText, {
-          fontFamily: fonts.family,
-          fontSize: fonts.bodySize,
-          color: colors.text,
-        })
-        .setOrigin(0.5),
-      this.add
-        .text(centreX, turnLineY, turnText, {
-          fontFamily: fonts.family,
-          fontSize: fonts.labelSize,
-          color: colors.textMuted,
-        })
-        .setOrigin(0.5),
+      fitText(
+        this.add
+          .text(centreX, shotLineY, shotText, { fontFamily: fonts.family, fontSize: fonts.bodySize, color: colors.text })
+          .setOrigin(0.5),
+        layout.width - tokens.spacing.margin,
+      ),
+      fitText(
+        this.add
+          .text(centreX, turnLineY, turnText, { fontFamily: fonts.family, fontSize: fonts.labelSize, color: colors.textMuted })
+          .setOrigin(0.5),
+        layout.width - tokens.spacing.margin,
+      ),
     ]);
   }
 }

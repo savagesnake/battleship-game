@@ -10,6 +10,8 @@ export interface LayoutTokens {
     pickerRowHeight: number;
     smallButtonWidth: number;
     smallButtonHeight: number;
+    buttonHeight: number;
+    pickerShipHeight: number;
   };
   spacing: {
     margin: number;
@@ -19,6 +21,9 @@ export interface LayoutTokens {
     statusLineHeight: number;
     sectionGap: number;
     buttonGap: number;
+    titleGap: number;
+    titleLineHeight: number;
+    previewGap: number;
   };
 }
 
@@ -164,3 +169,49 @@ export function computePlacementLayout(tokens: LayoutTokens = sharedTokens, ship
 }
 
 export const placementLayout = computePlacementLayout();
+
+export interface MenuLayout {
+  title: Point;
+  /** Centres of the game-mode buttons, top to bottom. */
+  modeButtons: Point[];
+  themeLabel: Point;
+  /** Centres of the theme option buttons, left to right. */
+  themeButtons: Point[];
+  /** Centres of the small ship previews under each theme button. */
+  themePreviews: Point[];
+}
+
+/** Main menu: title, game-mode buttons, then a "Theme" row with one small button per theme. */
+export function computeMenuLayout(tokens: LayoutTokens = sharedTokens, modeCount = 2, themeCount = 2): MenuLayout {
+  const base = computeLayout(tokens);
+  const { buttonHeight, smallButtonWidth, smallButtonHeight, pickerShipHeight } = tokens.sizes;
+  const { titleLineHeight, titleGap, buttonGap, sectionGap, statusLineHeight, previewGap } = tokens.spacing;
+  const centre = base.width / 2;
+
+  const modesHeight = modeCount * buttonHeight + (modeCount - 1) * buttonGap;
+  const themeRowHeight = statusLineHeight + smallButtonHeight + previewGap + pickerShipHeight;
+  const blockHeight = titleLineHeight + titleGap + modesHeight + sectionGap + themeRowHeight;
+  const top = (base.height - blockHeight) / 2;
+
+  const modesTop = top + titleLineHeight + titleGap;
+  const themeTop = modesTop + modesHeight + sectionGap;
+  const themeButtonsY = themeTop + statusLineHeight + smallButtonHeight / 2;
+  const rowWidth = themeCount * smallButtonWidth + (themeCount - 1) * buttonGap;
+  const themeX = (i: number) => centre - rowWidth / 2 + smallButtonWidth / 2 + i * (smallButtonWidth + buttonGap);
+
+  return {
+    title: { x: centre, y: top + titleLineHeight / 2 },
+    modeButtons: Array.from({ length: modeCount }, (_, i) => ({
+      x: centre,
+      y: modesTop + buttonHeight / 2 + i * (buttonHeight + buttonGap),
+    })),
+    themeLabel: { x: centre, y: themeTop + statusLineHeight / 2 },
+    themeButtons: Array.from({ length: themeCount }, (_, i) => ({ x: themeX(i), y: themeButtonsY })),
+    themePreviews: Array.from({ length: themeCount }, (_, i) => ({
+      x: themeX(i),
+      y: themeButtonsY + smallButtonHeight / 2 + previewGap + pickerShipHeight / 2,
+    })),
+  };
+}
+
+export const menuLayout = computeMenuLayout();

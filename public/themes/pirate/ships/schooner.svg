@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="64" viewBox="0 0 192 64">
+  <!-- Placeholder: pirate schooner, top-down, bow right. Replace with your own art (see public/themes/README.md). -->
+  <path d="M8 18 Q8 14 14 14 H162 Q180 18 188 32 Q180 46 162 50 H14 Q8 50 8 46 Z" fill="#8b5a2b" stroke="#4a2c12" stroke-width="2"/>
+  <g stroke="#6e4420" stroke-width="1.2"><path d="M14 24 H168"/><path d="M14 32 H176"/><path d="M14 40 H168"/></g>
+  <rect x="10" y="20" width="16" height="24" rx="3" fill="#a06a35" stroke="#4a2c12" stroke-width="1.5"/>
+  <path d="M72 14 Q82 32 72 50 L68 50 Q76 32 68 14 Z" fill="#f3e5c0" stroke="#b9a678" stroke-width="1.5"/>
+  <circle cx="70" cy="32" r="3" fill="#3b2410"/>
+  <path d="M128 14 Q138 32 128 50 L124 50 Q132 32 124 14 Z" fill="#f3e5c0" stroke="#b9a678" stroke-width="1.5"/>
+  <circle cx="126" cy="32" r="3" fill="#3b2410"/>
+  <path d="M186 32 H192" stroke="#3b2410" stroke-width="2"/>
+</svg>

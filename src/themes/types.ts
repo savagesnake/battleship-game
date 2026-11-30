@@ -1,6 +1,7 @@
 import type { AnnounceText } from '../game/announce';
 import type { PlacementError } from '../game/placement';
 import type { PlayerStats } from '../game/stats';
+import type { GameMode } from '../schemas/gameMode';
 import type { ShipName } from '../schemas/ship';
 import type { ThemeId } from '../schemas/theme';
 
@@ -47,7 +48,9 @@ export interface ThemeFonts {
 /** Every player-facing string, so a theme can rename ships and change the wording (SPEC §8.1). */
 export interface ThemeText extends AnnounceText {
   title: string;
+  modeLabels: Readonly<Record<GameMode, string>>;
   comingSoon: string;
+  themeLabel: string;
   placementTitle: string;
   hintDefault: string;
   hintAllPlaced: string;

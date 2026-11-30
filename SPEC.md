@@ -102,7 +102,8 @@ Total: 17 cells per fleet.
 
 ## 7. Screens / flow
 
-1. **Main menu** — title, a *vs Computer* button that starts Placement, and a disabled *vs Player — Coming soon* option (see §2).
+0. **Boot** — loads every theme's art with a progress bar (§8).
+1. **Main menu** — title, a *vs Computer* button that starts Placement, a disabled *vs Player — Coming soon* option (see §2), and the theme picker (§8.1).
 2. **Placement** — the human places their fleet; the computer places its fleet randomly.
 3. **Battle** — target grid on top, ocean grid below, status message area, whose-turn indicator.
 4. **Game over** — winner, stats, Play again / Main menu.
@@ -133,6 +134,25 @@ Colour tokens every theme defines (excerpt):
 | `shipSunk` | tint for sunk ships |
 | `pegHit` / `pegMiss` | marker colours (fallback when there are no marker images) |
 | `previewValid` / `previewInvalid` | placement preview |
+
+### 8.1 Themes
+
+The player picks a theme on the main menu: two buttons, **Classic** and **Pirate**, each with a small ship preview, the current one outlined. Picking one restyles the game straight away. Every visit starts on **Classic**; the choice isn't saved (§12). Themes change only the look and wording: rules, ship lengths and layout are identical.
+
+| | Classic | Pirate |
+|---|---|---|
+| Look | Modern warships, navy blues | Wooden sailing ships, teal sea, parchment and wood |
+| Font | System sans-serif | Serif (Georgia) |
+| 5-cell ship | Carrier | Galleon |
+| 4-cell ship | Battleship | Frigate |
+| 3-cell ship | Cruiser | Brigantine |
+| 3-cell ship | Submarine | Schooner |
+| 2-cell ship | Destroyer | Sloop |
+| Miss / hit / sunk | "Miss" / "Hit — Cruiser" / "You sank my Cruiser!" | "Splash! Ye missed" / "Ye struck me Brigantine!" / "Arr, ye sank me Brigantine!" |
+| Turn line | "Your turn — fire at the Target grid" / "Computer is aiming…" | "Yer turn, Cap'n — fire on enemy waters" / "The enemy be takin’ aim…" |
+| Game over | "You win!" / "The computer wins" | "Victory, Cap'n!" / "Sent to Davy Jones" |
+
+All player-facing text lives in the theme (`src/themes/<theme>.ts`). Long themed lines shrink to fit rather than run off screen. Adding a theme means adding its id, a theme file and its art folder.
 
 ## 9. Architecture (summary)
 

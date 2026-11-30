@@ -24,6 +24,7 @@ export const tokens = {
     pickerShipHeight: 18,
     loadingBarWidth: 240,
     loadingBarHeight: 8,
+    selectedStroke: 3,
   },
   spacing: {
     margin: 24,
@@ -34,6 +35,9 @@ export const tokens = {
     titleGap: 48,
     sectionTitleHeight: 28,
     sectionGap: 24,
+    /** Height reserved for the menu title line. */
+    titleLineHeight: 48,
+    previewGap: 8,
   },
   timings: {
     aiDelayMs: 600,

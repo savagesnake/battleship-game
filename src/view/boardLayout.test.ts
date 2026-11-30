@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOARD_SIZE } from '../game/constants';
 import { tokens } from '../theme';
-import { cellAt, cellCenter, computeLayout, layout, placementLayout, type LayoutTokens } from './boardLayout';
+import { cellAt, cellCenter, computeLayout, layout, menuLayout, placementLayout, type LayoutTokens } from './boardLayout';
 
 const bottomOf = (grid: { originY: number }) => grid.originY + layout.gridPixels;
 
@@ -93,5 +93,38 @@ describe('computePlacementLayout', () => {
 
   it('fits inside the canvas', () => {
     expect(p.hint.y).toBeLessThan(layout.height - tokens.spacing.margin);
+  });
+});
+
+describe('computeMenuLayout', () => {
+  const m = menuLayout;
+  const { buttonHeight, smallButtonWidth, smallButtonHeight, pickerShipHeight } = tokens.sizes;
+
+  it('stacks title, mode buttons, theme label, theme buttons and previews top to bottom', () => {
+    const [firstMode, lastMode] = [m.modeButtons[0], m.modeButtons[m.modeButtons.length - 1]];
+    const [themeButton, preview] = [m.themeButtons[0], m.themePreviews[0]];
+    if (!firstMode || !lastMode || !themeButton || !preview) throw new Error('missing layout entries');
+    expect(m.title.y + tokens.spacing.titleLineHeight / 2).toBeLessThan(firstMode.y - buttonHeight / 2);
+    expect(lastMode.y + buttonHeight / 2).toBeLessThan(m.themeLabel.y);
+    expect(m.themeLabel.y).toBeLessThan(themeButton.y - smallButtonHeight / 2);
+    expect(preview.y - pickerShipHeight / 2).toBeGreaterThan(themeButton.y + smallButtonHeight / 2);
+  });
+
+  it('puts the theme buttons side by side without touching', () => {
+    const [a, b] = m.themeButtons;
+    if (!a || !b) throw new Error('expected two theme buttons');
+    expect(a.y).toBe(b.y);
+    expect(b.x - a.x).toBeGreaterThan(smallButtonWidth);
+  });
+
+  it('fits inside the canvas', () => {
+    const preview = m.themePreviews[0];
+    if (!preview) throw new Error('missing preview');
+    expect(m.title.y - tokens.spacing.titleLineHeight / 2).toBeGreaterThan(0);
+    expect(preview.y + pickerShipHeight / 2).toBeLessThan(layout.height);
+    for (const b of m.themeButtons) {
+      expect(b.x - smallButtonWidth / 2).toBeGreaterThanOrEqual(0);
+      expect(b.x + smallButtonWidth / 2).toBeLessThanOrEqual(layout.width);
+    }
   });
 });

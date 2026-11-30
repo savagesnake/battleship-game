@@ -51,7 +51,7 @@ src/
   themes/          # per-theme colours, fonts and player-facing text; activeTheme()
   game/            # pure game logic — NO Phaser imports
   schemas/         # Zod schemas + inferred types
-  scenes/          # Phaser scenes (Menu, Placement, Battle, GameOver)
+  scenes/          # Phaser scenes (Boot, Menu, Placement, Battle, GameOver)
   view/            # small render helpers (drawCell, drawPeg, drawShip, ...)
 tests/             # or co-located *.test.ts next to the code
 public/themes/     # per-theme sprite art + README.md art brief
