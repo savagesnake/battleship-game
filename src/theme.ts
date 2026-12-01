@@ -38,7 +38,9 @@ export const tokens = {
     tinyButtonHeight: 24,
     revealedAlpha: 0.55,
     overlayAlpha: 0.75,
-    dialogWidth: 320,
+    dialogWidth: 352,
+    /** Inner padding of the confirm dialog's frame. */
+    dialogPadding: 18,
     dialogHeight: 168,
   },
   spacing: {

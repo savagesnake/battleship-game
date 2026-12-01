@@ -22,11 +22,14 @@ export function drawGrid(
   const objects: Phaser.GameObjects.GameObject[] = [];
 
   objects.push(
-    scene.add.text(grid.originX, grid.titleY, title, {
-      fontFamily: fonts.family,
-      fontSize: fonts.sectionTitleSize,
-      color: colors.sectionTitle,
-    }),
+    scene.add
+      .text(grid.originX, grid.titleY, fonts.uppercase ? title.toUpperCase() : title, {
+        fontFamily: fonts.family,
+        fontStyle: fonts.strongWeight,
+        fontSize: fonts.sectionTitleSize,
+        color: colors.sectionTitle,
+      })
+      .setShadow(0, 2, colors.textShadow, 2),
   );
 
   const labelCenterOffset = layout.labelGutter / 2;

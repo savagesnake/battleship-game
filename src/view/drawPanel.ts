@@ -9,7 +9,11 @@ import type { Rect } from './boardLayout';
  * bevel line and rivets at the corners and along the edges. Uses the theme's panel art as a
  * nine-slice when supplied.
  */
-export function drawPanel(scene: Phaser.Scene, rect: Rect): Phaser.GameObjects.GameObject[] {
+export function drawPanel(
+  scene: Phaser.Scene,
+  rect: Rect,
+  options: { fillAlpha?: number } = {},
+): Phaser.GameObjects.GameObject[] {
   const { colors, id } = activeTheme();
   const { frameWidth, frameAlpha, rivetRadius, bevel } = tokens.sizes;
   const artKey = uiArtKey(id, 'panel');
@@ -21,7 +25,7 @@ export function drawPanel(scene: Phaser.Scene, rect: Rect): Phaser.GameObjects.G
   }
 
   const g = scene.add.graphics();
-  g.fillStyle(colors.frame, frameAlpha).fillRect(rect.x, rect.y, rect.width, rect.height);
+  g.fillStyle(colors.frame, options.fillAlpha ?? frameAlpha).fillRect(rect.x, rect.y, rect.width, rect.height);
   g.lineStyle(frameWidth, colors.frameEdge, 1).strokeRect(rect.x, rect.y, rect.width, rect.height);
   g.lineStyle(1, colors.plateShadow, 1).strokeRect(rect.x + frameWidth, rect.y + frameWidth, rect.width - frameWidth * 2, rect.height - frameWidth * 2);
   g.lineStyle(1, colors.plateHighlight, 0.25)

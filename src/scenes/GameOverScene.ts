@@ -45,12 +45,14 @@ export class GameOverScene extends Phaser.Scene {
           : text.loseTitle;
     fitText(
       this.add
-        .text(centreX, statsTop - spacing.titleGap, titleText, {
+        .text(centreX, statsTop - spacing.titleGap, fonts.uppercase ? titleText.toUpperCase() : titleText, {
           fontFamily: fonts.family,
+          fontStyle: fonts.strongWeight,
           fontSize: fonts.titleSize,
           color: colors.text,
         })
-        .setOrigin(0.5),
+        .setOrigin(0.5)
+        .setShadow(0, 3, colors.textShadow, 3),
       maxWidth,
     );
     const statsLine = (who: string, player: 'player1' | 'player2') =>

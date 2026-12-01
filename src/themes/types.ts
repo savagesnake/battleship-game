@@ -18,21 +18,14 @@ export interface ThemeColors {
   previewInvalid: number;
   text: string;
   textMuted: string;
-  buttonFill: number;
-  buttonFillDisabled: number;
   buttonText: string;
   buttonTextDisabled: string;
   label: string;
   sectionTitle: string;
-  pickerSelected: number;
-  pickerAvailable: number;
-  pickerPlaced: number;
   pickerText: string;
   pickerTextPlaced: string;
   hint: string;
   hintError: string;
-  /** Confirm dialog panel. */
-  panel: number;
   /** Iron (or wood) plate used for buttons and rows; highlight/shadow give the bevel. */
   plate: number;
   plateHighlight: number;

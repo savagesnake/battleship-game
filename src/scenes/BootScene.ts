@@ -17,8 +17,8 @@ export class BootScene extends Phaser.Scene {
     const { loadingBarWidth: width, loadingBarHeight: height } = tokens.sizes;
     const x = (layout.width - width) / 2;
     const y = layout.height / 2;
-    this.add.rectangle(x, y, width, height, colors.buttonFillDisabled).setOrigin(0, 0.5);
-    const bar = this.add.rectangle(x, y, 0, height, colors.buttonFill).setOrigin(0, 0.5);
+    this.add.rectangle(x, y, width, height, colors.plateShadow).setOrigin(0, 0.5);
+    const bar = this.add.rectangle(x, y, 0, height, colors.accent).setOrigin(0, 0.5);
     this.load.on('progress', (progress: number) => bar.setSize(width * progress, height));
 
     // A missing file isn't fatal: the view helpers fall back to drawn shapes.
