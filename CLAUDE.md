@@ -4,7 +4,7 @@ Guidance for Claude (and humans) working in this repo.
 
 ## Project
 
-Browser Battleship game. Web-first, built with **TypeScript + Phaser**, hosted on **Vercel**.
+Browser naval grid game **Ironclad Grid**. Web-first, built with **TypeScript + Phaser**, hosted on **Vercel**.
 
 ## Source of truth
 

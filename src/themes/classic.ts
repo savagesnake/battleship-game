@@ -45,7 +45,7 @@ export const classicTheme = {
   text: {
     shipNames: {
       Carrier: 'Carrier',
-      Battleship: 'Battleship',
+      Battleship: 'Dreadnought',
       Cruiser: 'Cruiser',
       Submarine: 'Submarine',
       Destroyer: 'Destroyer',
@@ -55,7 +55,7 @@ export const classicTheme = {
     sunk: (ship) => `You sank my ${ship}!`,
     youFired: (coord) => `You fired at ${coord}`,
     opponentFired: (coord) => `Computer fired at ${coord}`,
-    title: 'Battleship',
+    title: 'Ironclad Grid',
     modeLabels: { vsComputer: 'vs Computer', vsPlayer: 'vs Player' },
     comingSoon: 'Coming soon',
     themeLabel: 'Theme',
@@ -100,7 +100,7 @@ export const classicTheme = {
   assets: {
     ships: {
       Carrier: 'themes/classic/ships/carrier.svg',
-      Battleship: 'themes/classic/ships/battleship.svg',
+      Battleship: 'themes/classic/ships/dreadnought.svg',
       Cruiser: 'themes/classic/ships/cruiser.svg',
       Submarine: 'themes/classic/ships/submarine.svg',
       Destroyer: 'themes/classic/ships/destroyer.svg',

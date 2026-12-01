@@ -1,6 +1,6 @@
-# Battleship
+# Ironclad Grid
 
-Browser Battleship built with TypeScript + Phaser, bundled with Vite and hosted on Vercel.
+A browser naval grid game: place your fleet, then take turns firing at the opponent's grid until one fleet is sunk. Built with TypeScript + Phaser, bundled with Vite and hosted on Vercel.
 
 - **Rules and features:** [`SPEC.md`](SPEC.md) (source of truth)
 - **Contributor guide and architecture rules:** [`CLAUDE.md`](CLAUDE.md)

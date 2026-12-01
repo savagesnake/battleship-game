@@ -1,10 +1,12 @@
-# Battleship — Game Spec
+# Ironclad Grid — Game Spec
 
 > **Source of truth for features.** If code and this spec disagree, the spec wins until the spec is updated. Change this file first, then the code.
 
 ## 1. Overview
 
 A two-player guessing game. Each player secretly places a fleet of five ships on their own 10×10 grid, then players take turns calling coordinates to sink the opponent's ships. The first player to sink the entire enemy fleet wins.
+
+**Name.** The game is called **Ironclad Grid**. Player-facing text (titles, ship names, messages) must not use "Battleship" as a name.
 
 This is a rebuild of the earlier [simple-battleship](https://github.com/savagesnake/simple-battleship) experiment (a 1-D, single-ship, `prompt()`-based prototype) as a full 10×10 browser game.
 
@@ -37,12 +39,14 @@ This is a rebuild of the earlier [simple-battleship](https://github.com/savagesn
 | Ship | Length |
 |---|---|
 | Carrier | 5 |
-| Battleship | 4 |
+| Dreadnought | 4 |
 | Cruiser | 3 |
 | Submarine | 3 |
 | Destroyer | 2 |
 
 Total: 17 cells per fleet.
+
+Ship names shown to players come from the theme (§8.1). Internally the 4-cell ship's id is still `Battleship`; it is never displayed.
 
 ### 4.2 Placement rules
 
@@ -151,10 +155,11 @@ The player picks a theme on the main menu: two buttons, **Classic** and **Pirate
 
 | | Classic | Pirate |
 |---|---|---|
+| Title | Ironclad Grid | Ironclad Grid: Pirates |
 | Look | Modern warships, navy blues | Wooden sailing ships, teal sea, parchment and wood |
 | Font | System sans-serif | Serif (Georgia) |
 | 5-cell ship | Carrier | Galleon |
-| 4-cell ship | Battleship | Frigate |
+| 4-cell ship | Dreadnought | Frigate |
 | 3-cell ship | Cruiser | Brigantine |
 | 3-cell ship | Submarine | Schooner |
 | 2-cell ship | Destroyer | Sloop |
