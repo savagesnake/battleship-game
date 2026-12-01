@@ -3,7 +3,7 @@ import { GAME_MODES } from '../game/modes';
 import { ThemeIdSchema } from '../schemas/theme';
 import { tokens } from '../theme';
 import { activeTheme, setActiveTheme, THEMES } from '../themes/activeTheme';
-import { assetKey, TITLE_IMAGE_KEY } from '../themes/assets';
+import { assetKey, LOGO_KEY } from '../themes/assets';
 import { applyThemeBackground } from '../view/applyThemeBackground';
 import { fitWithin, menuLayout } from '../view/boardLayout';
 import { drawButton } from '../view/drawButton';
@@ -21,8 +21,8 @@ export class MenuScene extends Phaser.Scene {
     const { title, titleArea, modeButtons, themeLabel, themeButtons, themePreviews } = menuLayout;
 
     // The logo (SPEC §8) when it loaded; otherwise the theme's text title in the same space.
-    if (this.textures.exists(TITLE_IMAGE_KEY)) {
-      const logo = this.add.image(title.x, title.y, TITLE_IMAGE_KEY);
+    if (this.textures.exists(LOGO_KEY)) {
+      const logo = this.add.image(title.x, title.y, LOGO_KEY);
       const size = fitWithin(logo.width, logo.height, titleArea.width, titleArea.height);
       logo.setDisplaySize(size.width, size.height);
     } else {

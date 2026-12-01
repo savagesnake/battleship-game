@@ -55,7 +55,7 @@ src/
   view/            # small render helpers (drawCell, drawPeg, drawShip, ...)
 tests/             # or co-located *.test.ts next to the code
 public/themes/     # per-theme sprite art + README.md art brief
-public/brand/      # art shared by every theme (title logo) + README.md
+public/brand/      # art shared by every theme (game logo) + README.md
 ```
 
 ## Architecture rules
