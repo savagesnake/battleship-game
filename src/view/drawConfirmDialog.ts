@@ -3,6 +3,7 @@ import { tokens } from '../theme';
 import { activeTheme } from '../themes/activeTheme';
 import { layout } from './boardLayout';
 import { drawButton } from './drawButton';
+import { drawPanel } from './drawPanel';
 import { fitText } from './fitText';
 
 export interface ConfirmDialogOptions {
@@ -34,23 +35,24 @@ export function drawConfirmDialog(scene: Phaser.Scene, options: ConfirmDialogOpt
     event.stopPropagation(),
   );
 
-  const panel = scene.add
-    .rectangle(centreX, centreY, sizes.dialogWidth, sizes.dialogHeight, colors.panel)
-    .setStrokeStyle(sizes.gridLineWidth * 2, colors.gridLine)
-    .setInteractive();
-  panel.on('pointerup', (_p: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) =>
+  const panel = drawPanel(scene, { x: centreX - sizes.dialogWidth / 2, y: top, width: sizes.dialogWidth, height: sizes.dialogHeight }, { fillAlpha: 1 });
+  // Invisible hit area over the box so clicks inside it don't reach the overlay or the grid.
+  const panelHit = scene.add.rectangle(centreX, centreY, sizes.dialogWidth, sizes.dialogHeight, 0x000000, 0).setInteractive();
+  panelHit.on('pointerup', (_p: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) =>
     event.stopPropagation(),
   );
 
   const maxTextWidth = sizes.dialogWidth - spacing.margin * 2;
   const title = fitText(
     scene.add
-      .text(centreX, top + spacing.margin + spacing.statusLineHeight / 2, options.title, {
+      .text(centreX, top + spacing.margin + spacing.statusLineHeight / 2, fonts.uppercase ? options.title.toUpperCase() : options.title, {
         fontFamily: fonts.family,
-        fontSize: fonts.bodySize,
+        fontStyle: fonts.strongWeight,
+        fontSize: fonts.buttonSize,
         color: colors.text,
       })
-      .setOrigin(0.5),
+      .setOrigin(0.5)
+      .setShadow(0, 2, colors.textShadow, 2),
     maxTextWidth,
   );
   const body = fitText(
@@ -65,11 +67,14 @@ export function drawConfirmDialog(scene: Phaser.Scene, options: ConfirmDialogOpt
   );
 
   const buttonY = top + sizes.dialogHeight - spacing.margin - sizes.tinyButtonHeight;
-  const offset = (sizes.smallButtonWidth + spacing.buttonGap) / 2;
+  // Two buttons side by side inside the frame's padding.
+  const buttonWidth = (sizes.dialogWidth - sizes.dialogPadding * 2 - spacing.buttonGap) / 2;
+  const offset = (buttonWidth + spacing.buttonGap) / 2;
   const cancel = drawButton(scene, {
     x: centreX - offset,
     y: buttonY,
     size: 'small',
+    width: buttonWidth,
     label: options.cancelLabel,
     enabled: true,
     onClick: options.onCancel,
@@ -78,10 +83,11 @@ export function drawConfirmDialog(scene: Phaser.Scene, options: ConfirmDialogOpt
     x: centreX + offset,
     y: buttonY,
     size: 'small',
+    width: buttonWidth,
     label: options.confirmLabel,
     enabled: true,
     onClick: options.onConfirm,
   });
 
-  return scene.add.container(0, 0, [overlay, panel, title, body, cancel, confirm]).setDepth(1000);
+  return scene.add.container(0, 0, [overlay, ...panel, panelHit, title, body, cancel, confirm]).setDepth(1000);
 }

@@ -98,34 +98,41 @@ describe('computePlacementLayout', () => {
 
 describe('computeMenuLayout', () => {
   const m = menuLayout;
-  const { buttonHeight, smallButtonWidth, smallButtonHeight, pickerShipHeight } = tokens.sizes;
+  const { buttonHeight, buttonWidth, discRadius } = tokens.sizes;
+  const inside = (y: number, half: number) => y - half >= m.panel.y && y + half <= m.panel.y + m.panel.height;
 
-  it('stacks title, mode buttons, theme label, theme buttons and previews top to bottom', () => {
-    const [firstMode, lastMode] = [m.modeButtons[0], m.modeButtons[m.modeButtons.length - 1]];
-    const [themeButton, preview] = [m.themeButtons[0], m.themePreviews[0]];
-    if (!firstMode || !lastMode || !themeButton || !preview) throw new Error('missing layout entries');
-    expect(m.title.y + tokens.spacing.titleAreaHeight / 2).toBeLessThan(firstMode.y - buttonHeight / 2);
-    expect(lastMode.y + buttonHeight / 2).toBeLessThan(m.themeLabel.y);
-    expect(m.themeLabel.y).toBeLessThan(themeButton.y - smallButtonHeight / 2);
-    expect(preview.y - pickerShipHeight / 2).toBeGreaterThan(themeButton.y + smallButtonHeight / 2);
+  it('puts the logo above the framed panel', () => {
+    expect(m.title.y + m.titleArea.height / 2).toBeLessThanOrEqual(m.panel.y);
   });
 
-  it('puts the theme buttons side by side without touching', () => {
-    const [a, b] = m.themeButtons;
-    if (!a || !b) throw new Error('expected two theme buttons');
+  it('keeps every menu element inside the panel, top to bottom', () => {
+    const [firstMode, lastMode] = [m.modeButtons[0], m.modeButtons[m.modeButtons.length - 1]];
+    const [disc, discLabel] = [m.themeDiscs[0], m.themeDiscLabels[0]];
+    if (!firstMode || !lastMode || !disc || !discLabel) throw new Error('missing layout entries');
+    expect(inside(firstMode.y, buttonHeight / 2)).toBe(true);
+    expect(lastMode.y + buttonHeight / 2).toBeLessThan(m.divider.y);
+    expect(m.divider.y).toBeLessThan(m.themeLabel.y);
+    expect(m.themeLabel.y).toBeLessThan(disc.y - discRadius);
+    expect(disc.y + discRadius).toBeLessThan(discLabel.y);
+    expect(inside(discLabel.y, tokens.spacing.statusLineHeight / 2)).toBe(true);
+    expect(m.panel.width).toBeGreaterThanOrEqual(buttonWidth);
+    expect(m.modeButtonWidth).toBe(m.panel.width - tokens.spacing.panelPadding * 2);
+  });
+
+  it('places the theme discs side by side without overlapping', () => {
+    const [a, b] = m.themeDiscs;
+    if (!a || !b) throw new Error('expected two discs');
     expect(a.y).toBe(b.y);
-    expect(b.x - a.x).toBeGreaterThan(smallButtonWidth);
+    expect(b.x - a.x).toBeGreaterThan(discRadius * 2);
+    expect(a.x - discRadius).toBeGreaterThan(m.panel.x);
+    expect(b.x + discRadius).toBeLessThan(m.panel.x + m.panel.width);
   });
 
   it('fits inside the canvas', () => {
-    const preview = m.themePreviews[0];
-    if (!preview) throw new Error('missing preview');
-    expect(m.title.y - tokens.spacing.titleAreaHeight / 2).toBeGreaterThan(0);
-    expect(preview.y + pickerShipHeight / 2).toBeLessThan(layout.height);
-    for (const b of m.themeButtons) {
-      expect(b.x - smallButtonWidth / 2).toBeGreaterThanOrEqual(0);
-      expect(b.x + smallButtonWidth / 2).toBeLessThanOrEqual(layout.width);
-    }
+    expect(m.title.y - m.titleArea.height / 2).toBeGreaterThanOrEqual(0);
+    expect(m.panel.y + m.panel.height).toBeLessThanOrEqual(layout.height);
+    expect(m.panel.x).toBeGreaterThanOrEqual(0);
+    expect(m.panel.x + m.panel.width).toBeLessThanOrEqual(layout.width);
   });
 });
 

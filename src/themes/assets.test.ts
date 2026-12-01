@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { THEMES } from './activeTheme';
-import { assetKey, BACKGROUND_PATH, BRAND_ASSETS, themeAssets } from './assets';
+import { assetKey, BACKGROUND_PATH, BRAND_ASSETS, themeAssets, themeUiArt, UI_FONT, uiArtKey } from './assets';
 
 describe('assetKey', () => {
   it('builds per-theme texture keys', () => {
@@ -25,7 +25,7 @@ describe('themeAssets', () => {
 });
 
 // Vite lists the art under public/themes and public/brand at test time (keys like "/public/themes/classic/water.svg").
-const artOnDisk = new Set(Object.keys(import.meta.glob('/public/{themes,brand}/**/*.{svg,png,jpg,webp}')));
+const artOnDisk = new Set(Object.keys(import.meta.glob('/public/{themes,brand,fonts}/**/*.{svg,png,jpg,webp,ttf}')));
 
 describe('art files', () => {
   // Missing art would silently fall back to drawn shapes in the game; fail loudly here instead.
@@ -38,9 +38,28 @@ describe('art files', () => {
 });
 
 describe('brand art', () => {
-  const brandPaths: string[] = [...BRAND_ASSETS.map((a) => a.path), BACKGROUND_PATH];
+  const brandPaths: string[] = [...BRAND_ASSETS.map((a) => a.path), BACKGROUND_PATH, UI_FONT.path];
 
   it.each(brandPaths)('public/%s exists', (path) => {
     expect(artOnDisk.has(`/public/${path}`)).toBe(true);
   });
+});
+
+describe('UI art slots', () => {
+  it('builds per-theme keys', () => {
+    expect(uiArtKey('pirate', 'plate')).toBe('pirate:ui:plate');
+  });
+
+  it('lists only the slots a theme has filled in', () => {
+    const theme = { ...THEMES.classic, assets: { ...THEMES.classic.assets, ui: { plate: 'themes/classic/ui/plate.png' } } };
+    expect(themeUiArt(theme)).toEqual([{ key: 'classic:ui:plate', path: 'themes/classic/ui/plate.png' }]);
+    expect(themeUiArt({ ...THEMES.classic, assets: { ...THEMES.classic.assets, ui: {} } })).toEqual([]);
+  });
+
+  it.each(Object.values(THEMES).flatMap((theme) => themeUiArt(theme).map((a) => [theme.id, a.path])))(
+    '%s: public/%s exists',
+    (_theme, path) => {
+      expect(artOnDisk.has(`/public/${path}`)).toBe(true);
+    },
+  );
 });

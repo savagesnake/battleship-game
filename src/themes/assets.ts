@@ -1,7 +1,7 @@
 import { FLEET } from '../game/fleet';
 import type { ShipName } from '../schemas/ship';
 import type { ThemeId } from '../schemas/theme';
-import type { VisualTheme } from './types';
+import type { UiArtSlot, VisualTheme } from './types';
 
 /** Art shared by every theme, in public/brand/ (see its README.md). */
 export const BRAND_ASSETS = [{ key: 'brand:logo', path: 'brand/logo.png' }] as const;
@@ -9,6 +9,20 @@ export const LOGO_KEY = BRAND_ASSETS[0].key;
 
 /** Page background behind the whole game window (SPEC §8); set with CSS, not loaded by Phaser. */
 export const BACKGROUND_PATH = 'brand/background.jpg';
+
+/** Classic's UI font (Teko, SIL Open Font License; licence text in public/fonts/OFL.txt). */
+export const UI_FONT = { family: 'Teko', path: 'fonts/Teko.ttf', weights: '300 700' } as const;
+
+export function uiArtKey(themeId: ThemeId, slot: UiArtSlot): string {
+  return `${themeId}:ui:${slot}`;
+}
+
+/** UI art a theme has supplied; slots without a path aren't loaded and keep the drawn look. */
+export function themeUiArt(theme: VisualTheme): { key: string; path: string }[] {
+  return Object.entries(theme.assets.ui ?? {}).flatMap(([slot, path]) =>
+    path ? [{ key: uiArtKey(theme.id, slot as UiArtSlot), path }] : [],
+  );
+}
 
 export type AssetKind = 'ship' | 'water' | 'pegHit' | 'pegMiss';
 
