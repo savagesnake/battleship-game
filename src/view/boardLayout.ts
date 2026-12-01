@@ -25,6 +25,7 @@ export interface LayoutTokens {
     buttonGap: number;
     titleGap: number;
     titleAreaHeight: number;
+    logoMargin: number;
     previewGap: number;
   };
 }
@@ -202,7 +203,7 @@ export interface MenuLayout {
 export function computeMenuLayout(tokens: LayoutTokens = sharedTokens, modeCount = 2, themeCount = 2): MenuLayout {
   const base = computeLayout(tokens);
   const { buttonHeight, smallButtonWidth, smallButtonHeight, pickerShipHeight } = tokens.sizes;
-  const { titleAreaHeight, titleGap, buttonGap, sectionGap, statusLineHeight, previewGap, margin } = tokens.spacing;
+  const { titleAreaHeight, titleGap, buttonGap, sectionGap, statusLineHeight, previewGap, logoMargin } = tokens.spacing;
   const centre = base.width / 2;
 
   const modesHeight = modeCount * buttonHeight + (modeCount - 1) * buttonGap;
@@ -218,7 +219,7 @@ export function computeMenuLayout(tokens: LayoutTokens = sharedTokens, modeCount
 
   return {
     title: { x: centre, y: top + titleAreaHeight / 2 },
-    titleArea: { width: base.width - margin * 2, height: titleAreaHeight },
+    titleArea: { width: base.width - logoMargin * 2, height: titleAreaHeight },
     modeButtons: Array.from({ length: modeCount }, (_, i) => ({
       x: centre,
       y: modesTop + buttonHeight / 2 + i * (buttonHeight + buttonGap),

@@ -132,7 +132,7 @@ Post-MVP, the game uses **sprite art per theme**, with flat drawn shapes as a fa
   - art files: `public/themes/<theme>/`, with the art brief in `public/themes/README.md`
   - No hard-coded colours, sizes, fonts or player-facing text in scenes or game logic.
 - **Sprites:** one image per ship, drawn horizontal with the bow pointing right and rotated 90° for vertical ships; a seamless water tile per cell; hit and miss marker images. Art is drawn at 64 px per cell. Sunk ships are tinted with the theme's `shipSunk` colour.
-- **Logo:** `public/brand/logo.png` (shared by all themes; brief in `public/brand/README.md`) is shown at the top of the main menu, scaled to fit a 344 × 160 px area without stretching or enlarging. If it's missing, the theme's text title is shown in the same space.
+- **Logo:** `public/brand/logo.png` (shared by all themes; brief in `public/brand/README.md`) is shown at the top of the main menu, scaled to fit a 368 × 200 px area (nearly the full width) without stretching or enlarging. If it's missing, the theme's text title is shown in the same space.
 - **Loading:** a Boot scene preloads every theme's art and the brand art before the menu, with a progress bar.
 - **Fallback:** if an image is missing, that piece is drawn as a flat shape (rectangle ship, flat water, circle peg) and a warning is logged; the game keeps working. Unit tests fail on missing art so it's caught before deploy.
 - Rendering goes through the view helpers (`drawCell`, `drawPeg`, `drawShip`, …), the only code that draws.

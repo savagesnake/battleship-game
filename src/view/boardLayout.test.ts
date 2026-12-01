@@ -153,8 +153,8 @@ describe('title-line button (Surrender / Main menu)', () => {
 });
 
 describe('menu title area', () => {
-  it('fits across the canvas inside the margins', () => {
-    expect(menuLayout.titleArea.width).toBe(layout.width - tokens.spacing.margin * 2);
+  it('uses nearly the full canvas width', () => {
+    expect(menuLayout.titleArea.width).toBe(layout.width - tokens.spacing.logoMargin * 2);
     expect(menuLayout.titleArea.height).toBe(tokens.spacing.titleAreaHeight);
   });
 });
@@ -168,11 +168,12 @@ describe('fitWithin', () => {
     expect(fitWithin(400, 800, 500, 200)).toEqual({ width: 100, height: 200 });
   });
 
-  it('keeps the aspect ratio of the real logo (881 × 478) in the menu title area', () => {
-    const { width, height } = fitWithin(881, 478, 344, 160);
-    expect(height).toBeCloseTo(160);
-    expect(width / height).toBeCloseTo(881 / 478);
-    expect(width).toBeLessThanOrEqual(344);
+  it('shows the real logo (881 × 478) large in the menu title area, keeping its shape', () => {
+    const { width, height } = menuLayout.titleArea;
+    const logo = fitWithin(881, 478, width, height);
+    expect(logo.width / logo.height).toBeCloseTo(881 / 478);
+    expect(logo.width).toBeGreaterThan(360);
+    expect(logo.height).toBeLessThanOrEqual(height);
   });
 
   it('never enlarges a small image', () => {
