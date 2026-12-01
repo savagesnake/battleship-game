@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { THEMES } from './activeTheme';
-import { assetKey, BRAND_ASSETS, themeAssets } from './assets';
+import { assetKey, BACKGROUND_PATH, BRAND_ASSETS, themeAssets } from './assets';
 
 describe('assetKey', () => {
   it('builds per-theme texture keys', () => {
@@ -25,7 +25,7 @@ describe('themeAssets', () => {
 });
 
 // Vite lists the art under public/themes and public/brand at test time (keys like "/public/themes/classic/water.svg").
-const artOnDisk = new Set(Object.keys(import.meta.glob('/public/{themes,brand}/**/*.{svg,png,webp}')));
+const artOnDisk = new Set(Object.keys(import.meta.glob('/public/{themes,brand}/**/*.{svg,png,jpg,webp}')));
 
 describe('art files', () => {
   // Missing art would silently fall back to drawn shapes in the game; fail loudly here instead.
@@ -38,7 +38,9 @@ describe('art files', () => {
 });
 
 describe('brand art', () => {
-  it.each(BRAND_ASSETS.map((a) => [a.path]))('public/%s exists', (path) => {
+  const brandPaths: string[] = [...BRAND_ASSETS.map((a) => a.path), BACKGROUND_PATH];
+
+  it.each(brandPaths)('public/%s exists', (path) => {
     expect(artOnDisk.has(`/public/${path}`)).toBe(true);
   });
 });

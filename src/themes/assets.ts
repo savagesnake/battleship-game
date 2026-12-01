@@ -7,6 +7,9 @@ import type { VisualTheme } from './types';
 export const BRAND_ASSETS = [{ key: 'brand:logo', path: 'brand/logo.png' }] as const;
 export const LOGO_KEY = BRAND_ASSETS[0].key;
 
+/** Page background behind the whole game window (SPEC §8); set with CSS, not loaded by Phaser. */
+export const BACKGROUND_PATH = 'brand/background.jpg';
+
 export type AssetKind = 'ship' | 'water' | 'pegHit' | 'pegMiss';
 
 /** Texture key for one theme's sprite, e.g. "classic:ship:Carrier" or "pirate:water". */

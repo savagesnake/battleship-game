@@ -18,6 +18,8 @@ export const tokens = {
     pickerSquareGap: 3,
     pickerPadding: 12,
     previewAlpha: 0.6,
+    /** Opacity of the theme-coloured panel behind the game, over the page background image. */
+    panelAlpha: 0.65,
     placedAlpha: 0.4,
     /** Source art is drawn at this many px per cell (see public/themes/README.md). */
     artCellPx: 64,
