@@ -2,18 +2,26 @@ import { describe, expect, it } from 'vitest';
 import { BOARD_SIZE } from './constants';
 import { COLUMN_LABELS, formatCoord, parseCoord, ROW_LABELS } from './coordLabel';
 
-describe('labels', () => {
-  it('uses A–J for columns and 1–10 for rows', () => {
-    expect(COLUMN_LABELS.join('')).toBe('ABCDEFGHIJ');
-    expect(ROW_LABELS).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+describe('labels (SPEC §3)', () => {
+  it('uses letters A–N for rows, down the left side', () => {
+    expect(ROW_LABELS.join('')).toBe('ABCDEFGHIJKLMN');
+  });
+
+  it('uses numbers 1–14 for columns, across the top', () => {
+    expect(COLUMN_LABELS).toEqual(Array.from({ length: 14 }, (_, i) => String(i + 1)));
+  });
+
+  it('has one label per row and column', () => {
+    expect(ROW_LABELS).toHaveLength(BOARD_SIZE);
+    expect(COLUMN_LABELS).toHaveLength(BOARD_SIZE);
   });
 });
 
 describe('formatCoord', () => {
-  it('formats corners and the SPEC example', () => {
+  it('writes the row letter then the column number', () => {
     expect(formatCoord({ row: 0, col: 0 })).toBe('A1');
-    expect(formatCoord({ row: 9, col: 9 })).toBe('J10');
-    expect(formatCoord({ row: 6, col: 1 })).toBe('B7');
+    expect(formatCoord({ row: 2, col: 6 })).toBe('C7');
+    expect(formatCoord({ row: 13, col: 13 })).toBe('N14');
   });
 });
 
@@ -27,10 +35,10 @@ describe('parseCoord', () => {
   });
 
   it('is case-insensitive and trims spaces', () => {
-    expect(parseCoord(' b7 ')).toEqual({ row: 6, col: 1 });
+    expect(parseCoord(' c7 ')).toEqual({ row: 2, col: 6 });
   });
 
-  it.each(['K1', 'A11', 'A0', '', '7B', 'AA1', 'A-1', 'A01'])('rejects %o', (text) => {
+  it.each(['O1', 'A15', 'A0', '', '7C', 'AA1', 'A-1', 'A01'])('rejects %o', (text) => {
     expect(parseCoord(text)).toBeNull();
   });
 });
