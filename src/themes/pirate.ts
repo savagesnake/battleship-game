@@ -92,6 +92,10 @@ export const pirateTheme = {
     confirmSurrender: 'Surrender',
     surrenderedStatus: 'Ye surrendered — behold the enemy fleet',
     surrenderedTitle: 'Ye struck yer colours',
+    leaveSetupTitle: 'Abandon ship?',
+    leaveSetupBody: 'Yer anchored ships will be lost.',
+    stay: 'Stay',
+    leave: 'Leave',
   },
   assets: {
     ships: {

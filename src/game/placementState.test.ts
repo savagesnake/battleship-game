@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createSeededRandom } from './random';
 import {
+  hasPlacedShips,
   initialPlacement,
   isReady,
   placeAt,
@@ -132,5 +133,22 @@ describe('randomizePlacement / resetPlacement', () => {
   it('reset clears the board back to the start', () => {
     expect(resetPlacement()).toEqual(initialPlacement());
     expect(isReady(resetPlacement())).toBe(false);
+  });
+});
+
+describe('hasPlacedShips', () => {
+  it('is false at the start and after Reset', () => {
+    expect(hasPlacedShips(initialPlacement())).toBe(false);
+    expect(hasPlacedShips(resetPlacement())).toBe(false);
+  });
+
+  it('is true once any ship is placed, or after Randomize', () => {
+    expect(hasPlacedShips(placeAt(initialPlacement(), { row: 0, col: 0 }).state)).toBe(true);
+    expect(hasPlacedShips(randomizePlacement(initialPlacement(), createSeededRandom(2)))).toBe(true);
+  });
+
+  it('is false again after picking the only placed ship back up', () => {
+    const placed = placeAt(initialPlacement(), { row: 0, col: 0 }).state;
+    expect(hasPlacedShips(selectShip(placed, 'Carrier'))).toBe(false);
   });
 });

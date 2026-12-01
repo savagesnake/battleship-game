@@ -82,6 +82,10 @@ export interface ThemeText extends AnnounceText {
   confirmSurrender: string;
   surrenderedStatus: string;
   surrenderedTitle: string;
+  leaveSetupTitle: string;
+  leaveSetupBody: string;
+  stay: string;
+  leave: string;
 }
 
 /**
