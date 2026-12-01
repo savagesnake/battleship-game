@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { tokens } from '../theme';
 import { activeTheme, THEMES } from '../themes/activeTheme';
-import { themeAssets } from '../themes/assets';
+import { BRAND_ASSETS, themeAssets } from '../themes/assets';
 import { layout } from '../view/boardLayout';
 import { applyThemeBackground } from '../view/applyThemeBackground';
 
@@ -27,6 +27,7 @@ export class BootScene extends Phaser.Scene {
     // Everything goes through the image loader, SVG included: if a file is missing and a dev server
     // answers with an HTML page instead of a 404, it simply fails to decode and reports a load error.
     // (Phaser's SVG loader crashes on non-SVG content.) SVGs therefore need width/height attributes.
+    for (const asset of BRAND_ASSETS) this.load.image(asset.key, asset.path);
     for (const theme of Object.values(THEMES)) {
       for (const asset of themeAssets(theme, tokens.sizes.artCellPx)) {
         this.load.image(asset.key, asset.path);

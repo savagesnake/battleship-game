@@ -3,6 +3,10 @@ import type { ShipName } from '../schemas/ship';
 import type { ThemeId } from '../schemas/theme';
 import type { VisualTheme } from './types';
 
+/** Art shared by every theme, in public/brand/ (see its README.md). */
+export const BRAND_ASSETS = [{ key: 'brand:title', path: 'brand/title.png' }] as const;
+export const TITLE_IMAGE_KEY = BRAND_ASSETS[0].key;
+
 export type AssetKind = 'ship' | 'water' | 'pegHit' | 'pegMiss';
 
 /** Texture key for one theme's sprite, e.g. "classic:ship:Carrier" or "pirate:water". */
