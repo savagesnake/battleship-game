@@ -19,11 +19,9 @@ export interface ThemeColors {
   text: string;
   textMuted: string;
   buttonFill: number;
-  buttonFillHover: number;
   buttonFillDisabled: number;
   buttonText: string;
   buttonTextDisabled: string;
-  badge: string;
   label: string;
   sectionTitle: string;
   pickerSelected: number;
@@ -35,10 +33,27 @@ export interface ThemeColors {
   hintError: string;
   /** Confirm dialog panel. */
   panel: number;
+  /** Iron (or wood) plate used for buttons and rows; highlight/shadow give the bevel. */
+  plate: number;
+  plateHighlight: number;
+  plateShadow: number;
+  rivet: number;
+  /** Framed panel fill and its edge (rust on Classic, brass on Pirate). */
+  frame: number;
+  frameEdge: number;
+  /** Selection / hover glow. */
+  accent: number;
+  /** Inline "(Coming soon)" tag. */
+  comingSoon: string;
+  textShadow: string;
 }
 
 export interface ThemeFonts {
   family: string;
+  /** CSS weight for buttons and headings (e.g. '600'). */
+  strongWeight: string;
+  /** Buttons and headings in capitals (Classic's stencil look). */
+  uppercase: boolean;
   titleSize: string;
   bodySize: string;
   labelSize: string;
@@ -97,7 +112,14 @@ export interface ThemeAssets {
   water: string;
   pegHit: string;
   pegMiss: string;
+  /**
+   * Optional UI art (blank, transparent, no text). Each slot that's set replaces the drawn version;
+   * unset slots keep the drawn look. Plates and panels are drawn as nine-slices.
+   */
+  ui?: Partial<Record<UiArtSlot, string>>;
 }
+
+export type UiArtSlot = 'plate' | 'panel' | 'disc' | 'discSelected';
 
 export interface VisualTheme {
   id: ThemeId;

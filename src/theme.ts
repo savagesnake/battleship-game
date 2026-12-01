@@ -26,7 +26,14 @@ export const tokens = {
     pickerShipHeight: 18,
     loadingBarWidth: 240,
     loadingBarHeight: 8,
-    selectedStroke: 3,
+    rivetRadius: 2.5,
+    bevel: 4,
+    frameWidth: 3,
+    glowWidth: 4,
+    discRadius: 46,
+    dividerWidth: 1,
+    /** Opacity of the framed panel's fill. */
+    frameAlpha: 0.82,
     tinyButtonWidth: 104,
     tinyButtonHeight: 24,
     revealedAlpha: 0.55,
@@ -43,6 +50,12 @@ export const tokens = {
     titleGap: 48,
     sectionTitleHeight: 28,
     sectionGap: 24,
+    /** Inner padding of the framed menu panel. */
+    panelPadding: 26,
+    /** Gap between the logo and the menu panel. */
+    logoPanelGap: 8,
+    /** Gap between the two theme discs. */
+    discGap: 44,
     /** Height reserved for the menu title: the logo image, or the text title as a fallback. */
     titleAreaHeight: 200,
     /** Side margin for the logo; smaller than `margin` so the logo can use nearly the full width. */

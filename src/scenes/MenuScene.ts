@@ -1,12 +1,14 @@
 import Phaser from 'phaser';
 import { GAME_MODES } from '../game/modes';
 import { ThemeIdSchema } from '../schemas/theme';
-import { tokens } from '../theme';
-import { activeTheme, setActiveTheme, THEMES } from '../themes/activeTheme';
-import { assetKey, LOGO_KEY } from '../themes/assets';
+import { activeTheme, setActiveTheme } from '../themes/activeTheme';
+import { LOGO_KEY } from '../themes/assets';
 import { applyThemeBackground } from '../view/applyThemeBackground';
 import { fitWithin, menuLayout } from '../view/boardLayout';
 import { drawButton } from '../view/drawButton';
+import { drawDivider } from '../view/drawDivider';
+import { drawPanel } from '../view/drawPanel';
+import { drawThemeDisc } from '../view/drawThemeDisc';
 import { fitText } from '../view/fitText';
 
 export class MenuScene extends Phaser.Scene {
@@ -15,10 +17,12 @@ export class MenuScene extends Phaser.Scene {
   }
 
   create(): void {
-    applyThemeBackground(this);
+    applyThemeBackground(this, { panel: false });
     const { fonts, colors, text, id: currentTheme } = activeTheme();
-    const { sizes } = tokens;
-    const { title, titleArea, modeButtons, themeLabel, themeButtons, themePreviews } = menuLayout;
+    const { title, titleArea, panel, modeButtons, modeButtonWidth, divider, themeLabel, themeDiscs, themeDiscLabels } = menuLayout;
+
+    // The framed panel goes first so the logo can overlap its top edge, as in the design.
+    drawPanel(this, panel);
 
     // The logo (SPEC §8) when it loaded; otherwise the theme's text title in the same space.
     if (this.textures.exists(LOGO_KEY)) {
@@ -39,6 +43,7 @@ export class MenuScene extends Phaser.Scene {
       if (!at) return;
       drawButton(this, {
         ...at,
+        width: modeButtonWidth,
         label: text.modeLabels[option.mode],
         enabled: option.available,
         badge: option.available ? undefined : text.comingSoon,
@@ -46,24 +51,27 @@ export class MenuScene extends Phaser.Scene {
       });
     });
 
+    drawDivider(this, divider.x, divider.y, divider.width);
+
     this.add
-      .text(themeLabel.x, themeLabel.y, text.themeLabel, {
+      .text(themeLabel.x, themeLabel.y, fonts.uppercase ? text.themeLabel.toUpperCase() : text.themeLabel, {
         fontFamily: fonts.family,
-        fontSize: fonts.labelSize,
-        color: colors.textMuted,
+        fontStyle: fonts.strongWeight,
+        fontSize: fonts.buttonSize,
+        color: colors.buttonText,
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setShadow(0, 2, colors.textShadow, 2);
 
     // Theme picker (SPEC §8.1): switching restarts the menu so everything restyles at once.
     ThemeIdSchema.options.forEach((id, index) => {
-      const at = themeButtons[index];
-      const previewAt = themePreviews[index];
-      if (!at || !previewAt) return;
-      drawButton(this, {
-        ...at,
-        size: 'small',
-        label: THEMES[id].label,
-        enabled: true,
+      const centre = themeDiscs[index];
+      const labelAt = themeDiscLabels[index];
+      if (!centre || !labelAt) return;
+      drawThemeDisc(this, {
+        centre,
+        labelAt,
+        themeId: id,
         selected: id === currentTheme,
         onClick: () => {
           if (id === currentTheme) return;
@@ -71,10 +79,6 @@ export class MenuScene extends Phaser.Scene {
           this.scene.restart();
         },
       });
-      const previewKey = assetKey(id, 'ship', 'Carrier');
-      if (this.textures.exists(previewKey)) {
-        this.add.image(previewAt.x, previewAt.y, previewKey).setDisplaySize(sizes.pickerShipHeight * 5, sizes.pickerShipHeight);
-      }
     });
   }
 }

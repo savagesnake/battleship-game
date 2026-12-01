@@ -11,6 +11,8 @@ export interface LayoutTokens {
     smallButtonWidth: number;
     smallButtonHeight: number;
     buttonHeight: number;
+    buttonWidth: number;
+    discRadius: number;
     pickerShipHeight: number;
     tinyButtonWidth: number;
     tinyButtonHeight: number;
@@ -26,6 +28,9 @@ export interface LayoutTokens {
     titleGap: number;
     titleAreaHeight: number;
     logoMargin: number;
+    panelPadding: number;
+    logoPanelGap: number;
+    discGap: number;
     previewGap: number;
   };
 }
@@ -190,46 +195,64 @@ export interface MenuLayout {
   title: Point;
   /** Box the logo is fitted into (SPEC §8); the text fallback is centred in it too. */
   titleArea: { width: number; height: number };
+  /** Framed panel holding everything below the logo. */
+  panel: Rect;
   /** Centres of the game-mode buttons, top to bottom. */
   modeButtons: Point[];
+  /** Mode buttons fill the panel's inner width. */
+  modeButtonWidth: number;
+  /** Centre of the divider between the modes and the theme section. */
+  divider: Point & { width: number };
+  /** Centre of the "Theme selection" heading. */
   themeLabel: Point;
-  /** Centres of the theme option buttons, left to right. */
-  themeButtons: Point[];
-  /** Centres of the small ship previews under each theme button. */
-  themePreviews: Point[];
+  /** Centres of the round theme discs, left to right. */
+  themeDiscs: Point[];
+  /** Centres of the theme names under each disc. */
+  themeDiscLabels: Point[];
 }
 
-/** Main menu: title, game-mode buttons, then a "Theme" row with one small button per theme. */
+/**
+ * Main menu (SPEC §7, §8): the logo, then a framed panel with the game-mode buttons, a divider,
+ * the "Theme selection" heading and one round disc per theme with its name underneath.
+ */
 export function computeMenuLayout(tokens: LayoutTokens = sharedTokens, modeCount = 2, themeCount = 2): MenuLayout {
   const base = computeLayout(tokens);
-  const { buttonHeight, smallButtonWidth, smallButtonHeight, pickerShipHeight } = tokens.sizes;
-  const { titleAreaHeight, titleGap, buttonGap, sectionGap, statusLineHeight, previewGap, logoMargin } = tokens.spacing;
+  const { buttonHeight, buttonWidth, discRadius } = tokens.sizes;
+  const { titleAreaHeight, buttonGap, sectionGap, statusLineHeight, previewGap, logoMargin, panelPadding, logoPanelGap, discGap } =
+    tokens.spacing;
   const centre = base.width / 2;
 
   const modesHeight = modeCount * buttonHeight + (modeCount - 1) * buttonGap;
-  const themeRowHeight = statusLineHeight + smallButtonHeight + previewGap + pickerShipHeight;
-  const blockHeight = titleAreaHeight + titleGap + modesHeight + sectionGap + themeRowHeight;
+  const themeSectionHeight = statusLineHeight + previewGap + discRadius * 2 + previewGap + statusLineHeight;
+  const panelHeight = panelPadding + modesHeight + sectionGap + themeSectionHeight + panelPadding;
+  // As wide as the logo area, like the design; the mode buttons fill its inner width.
+  const panelWidth = Math.max(base.width - logoMargin * 2, buttonWidth + panelPadding * 2);
+  const modeButtonWidth = panelWidth - panelPadding * 2;
+  const blockHeight = titleAreaHeight + logoPanelGap + panelHeight;
   const top = (base.height - blockHeight) / 2;
 
-  const modesTop = top + titleAreaHeight + titleGap;
+  const panelTop = top + titleAreaHeight + logoPanelGap;
+  const modesTop = panelTop + panelPadding;
+  const dividerY = modesTop + modesHeight + sectionGap / 2;
   const themeTop = modesTop + modesHeight + sectionGap;
-  const themeButtonsY = themeTop + statusLineHeight + smallButtonHeight / 2;
-  const rowWidth = themeCount * smallButtonWidth + (themeCount - 1) * buttonGap;
-  const themeX = (i: number) => centre - rowWidth / 2 + smallButtonWidth / 2 + i * (smallButtonWidth + buttonGap);
+  const discY = themeTop + statusLineHeight + previewGap + discRadius;
+  const discLabelY = discY + discRadius + previewGap + statusLineHeight / 2;
+  const discSpan = discRadius * 2 + discGap;
+  const discX = (i: number) => centre - ((themeCount - 1) * discSpan) / 2 + i * discSpan;
 
   return {
     title: { x: centre, y: top + titleAreaHeight / 2 },
     titleArea: { width: base.width - logoMargin * 2, height: titleAreaHeight },
+    panel: { x: centre - panelWidth / 2, y: panelTop, width: panelWidth, height: panelHeight },
     modeButtons: Array.from({ length: modeCount }, (_, i) => ({
       x: centre,
       y: modesTop + buttonHeight / 2 + i * (buttonHeight + buttonGap),
     })),
+    modeButtonWidth,
+    divider: { x: centre, y: dividerY, width: modeButtonWidth },
     themeLabel: { x: centre, y: themeTop + statusLineHeight / 2 },
-    themeButtons: Array.from({ length: themeCount }, (_, i) => ({ x: themeX(i), y: themeButtonsY })),
-    themePreviews: Array.from({ length: themeCount }, (_, i) => ({
-      x: themeX(i),
-      y: themeButtonsY + smallButtonHeight / 2 + previewGap + pickerShipHeight / 2,
-    })),
+    themeDiscs: Array.from({ length: themeCount }, (_, i) => ({ x: discX(i), y: discY })),
+    themeDiscLabels: Array.from({ length: themeCount }, (_, i) => ({ x: discX(i), y: discLabelY })),
   };
 }
 
