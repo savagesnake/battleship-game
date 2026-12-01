@@ -55,7 +55,7 @@ export const pirateTheme = {
     sunk: (ship) => `Arr, ye sank me ${ship}!`,
     youFired: (coord) => `Ye fired at ${coord}`,
     opponentFired: (coord) => `Enemy fired at ${coord}`,
-    title: 'Pirate Battleship',
+    title: 'Ironclad Grid: Pirates',
     modeLabels: { vsComputer: 'vs Computer', vsPlayer: 'vs Player' },
     comingSoon: 'Coming soon',
     themeLabel: 'Choose yer flag',

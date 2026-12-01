@@ -5,10 +5,13 @@ Each theme has its own folder: `public/themes/<theme>/` (currently `classic`). T
 picks them up with no code changes. If you switch formats (e.g. `.svg` → `.png`), update the one
 path in `src/themes/<theme>.ts`.
 
+File names below are the Classic theme's. Other themes name their ship files after their own ships
+(e.g. Pirate: `galleon.svg`, `frigate.svg`, …); the sizes are the same.
+
 | File | Size (px) | Notes |
 |---|---|---|
 | `ships/carrier.svg` | 320 × 64 | 5 cells long |
-| `ships/battleship.svg` | 256 × 64 | 4 cells |
+| `ships/dreadnought.svg` | 256 × 64 | 4 cells |
 | `ships/cruiser.svg` | 192 × 64 | 3 cells |
 | `ships/submarine.svg` | 192 × 64 | 3 cells |
 | `ships/destroyer.svg` | 128 × 64 | 2 cells |

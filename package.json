@@ -1,9 +1,9 @@
 {
-  "name": "battleship-game",
+  "name": "ironclad-grid",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Browser Battleship built with TypeScript and Phaser.",
+  "description": "Ironclad Grid — a naval grid game built with TypeScript and Phaser.",
   "engines": {
     "node": ">=20"
   },
