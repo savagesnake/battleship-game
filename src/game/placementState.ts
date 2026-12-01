@@ -67,6 +67,11 @@ export function randomizePlacement(state: PlacementState, random: Random): Place
   return { ...state, fleet: randomFleet(random), selected: null };
 }
 
+/** Leaving Placement only needs confirming when there's a placed ship to lose (SPEC §4.3). */
+export function hasPlacedShips(state: PlacementState): boolean {
+  return state.fleet.length > 0;
+}
+
 /** Ready is allowed only once all five ships are legally placed. */
 export function isReady(state: PlacementState): boolean {
   return isValidFleet(state.fleet);

@@ -3,6 +3,7 @@ import { oceanBoard, startingView } from '../game/boardCells';
 import { FLEET } from '../game/fleet';
 import { randomFleet, type PlacementError } from '../game/placement';
 import {
+  hasPlacedShips,
   initialPlacement,
   isReady,
   placeAt,
@@ -20,6 +21,7 @@ import { activeTheme } from '../themes/activeTheme';
 import { applyThemeBackground } from '../view/applyThemeBackground';
 import { cellAt, placementLayout } from '../view/boardLayout';
 import { drawButton } from '../view/drawButton';
+import { drawConfirmDialog } from '../view/drawConfirmDialog';
 import { drawGrid } from '../view/drawGrid';
 import { drawPreview } from '../view/drawPreview';
 import { drawShipOption, type ShipOptionState } from '../view/drawShipOption';
@@ -34,6 +36,8 @@ export class PlacementScene extends Phaser.Scene {
   private hovered: Coord | null = null;
   private staticLayer: Phaser.GameObjects.Container | null = null;
   private previewLayer: Phaser.GameObjects.Container | null = null;
+  /** "Leave setup?" confirmation; while open, grid input and R are ignored. */
+  private dialog: Phaser.GameObjects.Container | null = null;
 
   constructor() {
     super('Placement');
@@ -46,21 +50,52 @@ export class PlacementScene extends Phaser.Scene {
     // The scene object is reused between visits, so reset everything here.
     this.state = initialPlacement();
     this.hovered = null;
+    this.dialog = null;
     this.setHint(null);
   }
 
   create(): void {
     applyThemeBackground(this);
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+      if (this.dialog) return;
       this.hovered = cellAt(placementLayout.grid, pointer.x, pointer.y);
       this.redrawPreview();
     });
     this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      if (this.dialog) return;
       const coord = cellAt(placementLayout.grid, pointer.x, pointer.y);
       if (coord) this.onGridClick(coord);
     });
-    this.input.keyboard?.on('keydown-R', () => this.applyState(rotate(this.state)));
+    this.input.keyboard?.on('keydown-R', () => {
+      if (!this.dialog) this.applyState(rotate(this.state));
+    });
+    this.input.keyboard?.on('keydown-ESC', () => this.closeLeaveDialog());
     this.redraw();
+  }
+
+  /** Back to the menu before the game starts (SPEC §4.3); confirm only if a placed ship would be lost. */
+  private leaveToMenu(): void {
+    if (this.dialog) return;
+    if (!hasPlacedShips(this.state)) {
+      this.scene.start('Menu');
+      return;
+    }
+    const { text } = activeTheme();
+    this.hovered = null;
+    this.redrawPreview();
+    this.dialog = drawConfirmDialog(this, {
+      title: text.leaveSetupTitle,
+      body: text.leaveSetupBody,
+      cancelLabel: text.stay,
+      confirmLabel: text.leave,
+      onCancel: () => this.closeLeaveDialog(),
+      onConfirm: () => this.scene.start('Menu'),
+    });
+  }
+
+  private closeLeaveDialog(): void {
+    this.dialog?.destroy();
+    this.dialog = null;
   }
 
   private onGridClick(coord: Coord): void {
@@ -83,9 +118,19 @@ export class PlacementScene extends Phaser.Scene {
 
   private redraw(): void {
     this.staticLayer?.destroy();
-    const { grid, pickerRows, buttons, hint } = placementLayout;
+    const { grid, pickerRows, buttons, hint, titleButton } = placementLayout;
     const { text, fonts, colors } = activeTheme();
     const objects: Phaser.GameObjects.GameObject[] = [];
+
+    objects.push(
+      drawButton(this, {
+        ...titleButton,
+        size: 'tiny',
+        label: text.mainMenu,
+        enabled: true,
+        onClick: () => this.leaveToMenu(),
+      }),
+    );
 
     objects.push(drawGrid(this, grid, text.placementTitle, oceanBoard(startingView(this.state.fleet))));
 

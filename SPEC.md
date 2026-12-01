@@ -63,6 +63,7 @@ Total: 17 cells per fleet.
 - Selecting an already-placed ship in the list picks it back up off the board so it can be moved.
 - On touch screens (no hover), tapping a cell places the selected ship there; an invalid tap shows why in the hint line.
 - Pressing Ready creates the computer's fleet and hands both fleets to Battle.
+- A small **Main menu** button (Pirate: "Back to port") sits on the right of the grid's title line, in the same spot as Surrender in battle. It returns to the main menu at any time before Ready. With no ships placed it leaves straight away; once any ship is placed it asks first ("Leave setup? Your ship placement will be lost." with **Stay** / **Leave**; Esc also closes it). The chosen theme is kept.
 
 ## 5. Turns and shooting
 
@@ -113,7 +114,7 @@ Total: 17 cells per fleet.
 
 0. **Boot** — loads every theme's art with a progress bar (§8).
 1. **Main menu** — title, a *vs Computer* button that starts Placement, a disabled *vs Player — Coming soon* option (see §2), and the theme picker (§8.1).
-2. **Placement** — the human places their fleet; the computer places its fleet randomly.
+2. **Placement** — the human places their fleet; the computer places its fleet randomly. **Main menu** goes back before the game starts (§4.3).
 3. **Battle** — target grid on top, ocean grid below, status message area, whose-turn indicator.
 4. **Game over** — winner, stats, Play again / Main menu.
 
@@ -161,6 +162,7 @@ The player picks a theme on the main menu: two buttons, **Classic** and **Pirate
 | Turn line | "Your turn — fire at the Target grid" / "Computer is aiming…" | "Yer turn, Cap'n — fire on enemy waters" / "The enemy be takin’ aim…" |
 | Game over | "You win!" / "The computer wins" | "Victory, Cap'n!" / "Sent to Davy Jones" |
 | Surrender | "Surrender?" / "Keep fighting" / "You surrendered" | "Strike yer colours?" / "Keep fightin'" / "Ye struck yer colours" |
+| Leave setup | "Main menu" / "Leave setup?" | "Back to port" / "Abandon ship?" |
 
 All player-facing text lives in the theme (`src/themes/<theme>.ts`). Long themed lines shrink to fit rather than run off screen. Adding a theme means adding its id, a theme file and its art folder.
 

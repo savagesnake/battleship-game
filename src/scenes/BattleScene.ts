@@ -161,7 +161,7 @@ export class BattleScene extends Phaser.Scene {
       ? []
       : [
           drawButton(this, {
-            ...layout.surrender,
+            ...layout.titleButton,
             size: 'tiny',
             label: text.surrender,
             enabled: true,

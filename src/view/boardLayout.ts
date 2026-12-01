@@ -47,8 +47,11 @@ export interface Layout {
   ocean: GridLayout;
   /** Status area under the ocean grid; `lines` are the vertical centres of its two text lines. */
   status: { x: number; y: number; width: number; height: number; lines: readonly [number, number] };
-  /** Centre of the Surrender button: right-aligned on the Target title line (SPEC §5.4). */
-  surrender: { x: number; y: number };
+  /**
+   * Centre of the small button right-aligned on the top grid's title line: Surrender in Battle (SPEC §5.4),
+   * Main menu in Placement (SPEC §4.3).
+   */
+  titleButton: { x: number; y: number };
 }
 
 /**
@@ -89,7 +92,7 @@ export function computeLayout(tokens: LayoutTokens = sharedTokens): Layout {
       height: statusHeight,
       lines: [firstLineY, firstLineY + statusLineHeight] as const,
     },
-    surrender: {
+    titleButton: {
       x: originX + gridPixels - tokens.sizes.tinyButtonWidth / 2,
       y: target.titleY + sectionTitleHeight / 2,
     },
@@ -124,6 +127,8 @@ export interface Rect {
 
 export interface PlacementLayout {
   grid: GridLayout;
+  /** Main menu button on the title line (same spot as Surrender in Battle). */
+  titleButton: Point;
   /** One row per fleet ship, top to bottom. */
   pickerRows: Rect[];
   /** Centres of the 2×2 buttons: Rotate, Randomize, Reset, Ready. */
@@ -165,6 +170,7 @@ export function computePlacementLayout(tokens: LayoutTokens = sharedTokens, ship
 
   return {
     grid: base.target,
+    titleButton: base.titleButton,
     pickerRows,
     buttons: {
       rotate: { x: colX[0], y: rowY[0] },

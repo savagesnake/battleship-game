@@ -92,6 +92,10 @@ export const classicTheme = {
     confirmSurrender: 'Surrender',
     surrenderedStatus: 'You surrendered — the enemy fleet is revealed',
     surrenderedTitle: 'You surrendered',
+    leaveSetupTitle: 'Leave setup?',
+    leaveSetupBody: 'Your ship placement will be lost.',
+    stay: 'Stay',
+    leave: 'Leave',
   },
   assets: {
     ships: {

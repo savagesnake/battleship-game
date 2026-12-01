@@ -129,9 +129,9 @@ describe('computeMenuLayout', () => {
   });
 });
 
-describe('surrender button', () => {
+describe('title-line button (Surrender / Main menu)', () => {
   const { tinyButtonWidth: w, tinyButtonHeight: h } = tokens.sizes;
-  const s = layout.surrender;
+  const s = layout.titleButton;
 
   it('sits on the Target title line, right-aligned with the grid', () => {
     expect(s.x + w / 2).toBe(layout.target.originX + layout.gridPixels);
@@ -144,5 +144,10 @@ describe('surrender button', () => {
 
   it('leaves room on the left for the section title', () => {
     expect(s.x - w / 2).toBeGreaterThan(layout.target.originX + layout.gridPixels / 2);
+  });
+
+  it('is in the same spot on the Placement screen', () => {
+    expect(placementLayout.titleButton).toEqual(s);
+    expect(placementLayout.grid).toEqual(layout.target);
   });
 });
