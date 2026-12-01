@@ -24,7 +24,8 @@ export interface LayoutTokens {
     sectionGap: number;
     buttonGap: number;
     titleGap: number;
-    titleLineHeight: number;
+    titleAreaHeight: number;
+    logoMargin: number;
     previewGap: number;
   };
 }
@@ -185,7 +186,10 @@ export function computePlacementLayout(tokens: LayoutTokens = sharedTokens, ship
 export const placementLayout = computePlacementLayout();
 
 export interface MenuLayout {
+  /** Centre of the title area. */
   title: Point;
+  /** Box the logo is fitted into (SPEC §8); the text fallback is centred in it too. */
+  titleArea: { width: number; height: number };
   /** Centres of the game-mode buttons, top to bottom. */
   modeButtons: Point[];
   themeLabel: Point;
@@ -199,22 +203,23 @@ export interface MenuLayout {
 export function computeMenuLayout(tokens: LayoutTokens = sharedTokens, modeCount = 2, themeCount = 2): MenuLayout {
   const base = computeLayout(tokens);
   const { buttonHeight, smallButtonWidth, smallButtonHeight, pickerShipHeight } = tokens.sizes;
-  const { titleLineHeight, titleGap, buttonGap, sectionGap, statusLineHeight, previewGap } = tokens.spacing;
+  const { titleAreaHeight, titleGap, buttonGap, sectionGap, statusLineHeight, previewGap, logoMargin } = tokens.spacing;
   const centre = base.width / 2;
 
   const modesHeight = modeCount * buttonHeight + (modeCount - 1) * buttonGap;
   const themeRowHeight = statusLineHeight + smallButtonHeight + previewGap + pickerShipHeight;
-  const blockHeight = titleLineHeight + titleGap + modesHeight + sectionGap + themeRowHeight;
+  const blockHeight = titleAreaHeight + titleGap + modesHeight + sectionGap + themeRowHeight;
   const top = (base.height - blockHeight) / 2;
 
-  const modesTop = top + titleLineHeight + titleGap;
+  const modesTop = top + titleAreaHeight + titleGap;
   const themeTop = modesTop + modesHeight + sectionGap;
   const themeButtonsY = themeTop + statusLineHeight + smallButtonHeight / 2;
   const rowWidth = themeCount * smallButtonWidth + (themeCount - 1) * buttonGap;
   const themeX = (i: number) => centre - rowWidth / 2 + smallButtonWidth / 2 + i * (smallButtonWidth + buttonGap);
 
   return {
-    title: { x: centre, y: top + titleLineHeight / 2 },
+    title: { x: centre, y: top + titleAreaHeight / 2 },
+    titleArea: { width: base.width - logoMargin * 2, height: titleAreaHeight },
     modeButtons: Array.from({ length: modeCount }, (_, i) => ({
       x: centre,
       y: modesTop + buttonHeight / 2 + i * (buttonHeight + buttonGap),
@@ -229,3 +234,17 @@ export function computeMenuLayout(tokens: LayoutTokens = sharedTokens, modeCount
 }
 
 export const menuLayout = computeMenuLayout();
+
+/**
+ * Largest size that keeps an image's proportions and fits inside maxWidth × maxHeight.
+ * Never enlarges past the image's real size, which would only blur it.
+ */
+export function fitWithin(
+  width: number,
+  height: number,
+  maxWidth: number,
+  maxHeight: number,
+): { width: number; height: number } {
+  const scale = Math.min(maxWidth / width, maxHeight / height, 1);
+  return { width: width * scale, height: height * scale };
+}

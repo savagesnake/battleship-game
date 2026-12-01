@@ -41,8 +41,10 @@ export const tokens = {
     titleGap: 48,
     sectionTitleHeight: 28,
     sectionGap: 24,
-    /** Height reserved for the menu title line. */
-    titleLineHeight: 48,
+    /** Height reserved for the menu title: the logo image, or the text title as a fallback. */
+    titleAreaHeight: 200,
+    /** Side margin for the logo; smaller than `margin` so the logo can use nearly the full width. */
+    logoMargin: 12,
     previewGap: 8,
   },
   timings: {

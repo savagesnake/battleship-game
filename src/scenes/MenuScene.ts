@@ -3,9 +3,9 @@ import { GAME_MODES } from '../game/modes';
 import { ThemeIdSchema } from '../schemas/theme';
 import { tokens } from '../theme';
 import { activeTheme, setActiveTheme, THEMES } from '../themes/activeTheme';
-import { assetKey } from '../themes/assets';
+import { assetKey, LOGO_KEY } from '../themes/assets';
 import { applyThemeBackground } from '../view/applyThemeBackground';
-import { layout, menuLayout } from '../view/boardLayout';
+import { fitWithin, menuLayout } from '../view/boardLayout';
 import { drawButton } from '../view/drawButton';
 import { fitText } from '../view/fitText';
 
@@ -18,14 +18,21 @@ export class MenuScene extends Phaser.Scene {
     applyThemeBackground(this);
     const { fonts, colors, text, id: currentTheme } = activeTheme();
     const { sizes } = tokens;
-    const { title, modeButtons, themeLabel, themeButtons, themePreviews } = menuLayout;
+    const { title, titleArea, modeButtons, themeLabel, themeButtons, themePreviews } = menuLayout;
 
-    fitText(
-      this.add
-        .text(title.x, title.y, text.title, { fontFamily: fonts.family, fontSize: fonts.titleSize, color: colors.text })
-        .setOrigin(0.5),
-      layout.width - tokens.spacing.margin * 2,
-    );
+    // The logo (SPEC §8) when it loaded; otherwise the theme's text title in the same space.
+    if (this.textures.exists(LOGO_KEY)) {
+      const logo = this.add.image(title.x, title.y, LOGO_KEY);
+      const size = fitWithin(logo.width, logo.height, titleArea.width, titleArea.height);
+      logo.setDisplaySize(size.width, size.height);
+    } else {
+      fitText(
+        this.add
+          .text(title.x, title.y, text.title, { fontFamily: fonts.family, fontSize: fonts.titleSize, color: colors.text })
+          .setOrigin(0.5),
+        titleArea.width,
+      );
+    }
 
     GAME_MODES.forEach((option, index) => {
       const at = modeButtons[index];
