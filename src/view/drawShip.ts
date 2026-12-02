@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SHIP_LENGTH } from '../game/fleet';
+import { SHIP_SIZE } from '../game/fleet';
 import type { PlacedShip } from '../schemas/ship';
 import { tokens } from '../theme';
 import { activeTheme } from '../themes/activeTheme';
@@ -19,12 +19,15 @@ export function drawShip(
 ): Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle {
   const inset = tokens.sizes.shipInset;
   const { colors, id } = activeTheme();
-  const length = SHIP_LENGTH[ship.name] * grid.cellSize - inset * 2;
-  const thickness = grid.cellSize - inset * 2;
+  // Span along the ship and across it (the Carrier is 2 cells wide, SPEC §4.1).
+  const along = SHIP_SIZE[ship.name].length * grid.cellSize;
+  const across = SHIP_SIZE[ship.name].width * grid.cellSize;
+  const length = along - inset * 2;
+  const thickness = across - inset * 2;
   const horizontal = ship.orientation === 'horizontal';
   const { x, y } = cellTopLeft(grid, ship.start);
-  const centreX = x + (horizontal ? SHIP_LENGTH[ship.name] * grid.cellSize : grid.cellSize) / 2;
-  const centreY = y + (horizontal ? grid.cellSize : SHIP_LENGTH[ship.name] * grid.cellSize) / 2;
+  const centreX = x + (horizontal ? along : across) / 2;
+  const centreY = y + (horizontal ? across : along) / 2;
 
   const key = assetKey(id, 'ship', ship.name);
   if (scene.textures.exists(key)) {

@@ -10,7 +10,7 @@ File names below are the Classic theme's. Other themes name their ship files aft
 
 | File | Size (px) | Notes |
 |---|---|---|
-| `ships/carrier.svg` | 320 × 64 | 5 cells long |
+| `ships/carrier.svg` | 320 × 128 | 5 cells long × **2 cells wide** |
 | `ships/dreadnought.svg` | 256 × 64 | 4 cells |
 | `ships/cruiser.svg` | 192 × 64 | 3 cells |
 | `ships/submarine.svg` | 192 × 64 | 3 cells |
@@ -23,6 +23,7 @@ File names below are the Classic theme's. Other themes name their ship files aft
 
 - **64 px per grid cell.** The game draws cells at 32 px, so art at 64 px stays sharp on high-DPI screens.
 - **Ships are horizontal with the bow pointing right.** The game rotates them 90° for vertical placement.
+- **Size = length × 64 by width × 64.** Most ships are one cell wide (64 px tall); the Carrier is two cells wide (128 px tall).
 - **Transparent background** for ships and pegs. The water tile is opaque.
 - **Leave a little margin.** Ships are drawn a few pixels inside their cells (`shipInset`).
 - **Sunk ships are tinted** with the theme's `shipSunk` colour (multiplied), so light art reads best.

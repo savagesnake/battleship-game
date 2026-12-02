@@ -41,6 +41,22 @@ describe('isInBounds', () => {
   });
 });
 
+describe('the 2-wide Carrier', () => {
+  it('cannot start on the last row when horizontal, or in the last column when vertical', () => {
+    const last = BOARD_SIZE - 1;
+    expect(isInBounds(ship('Carrier', last - 1, 0, 'horizontal'))).toBe(true);
+    expect(isInBounds(ship('Carrier', last, 0, 'horizontal'))).toBe(false);
+    expect(isInBounds(ship('Carrier', 0, last - 1, 'vertical'))).toBe(true);
+    expect(isInBounds(ship('Carrier', 0, last, 'vertical'))).toBe(false);
+  });
+
+  it('rejects another ship overlapping its second row', () => {
+    const carrier = ship('Carrier', 0, 0); // rows A–B, columns 1–5
+    expect(checkPlacement([carrier], ship('Destroyer', 1, 3))).toBe('overlap');
+    expect(checkPlacement([carrier], ship('Destroyer', 2, 3))).toBeNull(); // touching below is fine
+  });
+});
+
 describe('orientation', () => {
   it('covers different cells horizontally vs vertically from the same start', () => {
     expect(shipCells(ship('Cruiser', 2, 2, 'horizontal'))).not.toEqual(shipCells(ship('Cruiser', 2, 2, 'vertical')));
@@ -126,7 +142,8 @@ describe('validPlacements', () => {
   it('counts every legal spot on an empty board', () => {
     // A ship of length L has (BOARD_SIZE - L + 1) starts per line × BOARD_SIZE lines, in both orientations.
     expect(validPlacements([], 'Destroyer')).toHaveLength((BOARD_SIZE - 1) * BOARD_SIZE * 2);
-    expect(validPlacements([], 'Carrier')).toHaveLength((BOARD_SIZE - 4) * BOARD_SIZE * 2);
+    // The 5 × 2 Carrier: (BOARD_SIZE - 4) starts along × (BOARD_SIZE - 1) across, in both orientations.
+    expect(validPlacements([], 'Carrier')).toHaveLength((BOARD_SIZE - 4) * (BOARD_SIZE - 1) * 2);
   });
 
   it('only returns spots that pass checkPlacement', () => {

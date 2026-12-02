@@ -37,21 +37,21 @@ This is a rebuild of the earlier [simple-battleship](https://github.com/savagesn
 
 ### 4.1 Fleet
 
-| Ship | Length |
-|---|---|
-| Carrier | 5 |
-| Dreadnought | 4 |
-| Cruiser | 3 |
-| Submarine | 3 |
-| Destroyer | 2 |
+| Ship | Length | Width |
+|---|---|---|
+| Carrier | 5 | 2 |
+| Dreadnought | 4 | 1 |
+| Cruiser | 3 | 1 |
+| Submarine | 3 | 1 |
+| Destroyer | 2 | 1 |
 
-Total: 17 cells per fleet.
+Total: 22 cells per fleet (the Carrier is 5 × 2 = 10 cells).
 
 Ship names shown to players come from the theme (§8.1). Internally the 4-cell ship's id is still `Battleship`; it is never displayed.
 
 ### 4.2 Placement rules
 
-- Ships are placed **horizontally or vertically** (no diagonals).
+- Ships are placed **horizontally or vertically** (no diagonals). Each ship covers a rectangle of length × width cells; its start is the top-left cell. A horizontal Carrier spans 5 columns and 2 rows, a vertical one 5 rows and 2 columns.
 - Ships must fit entirely on the grid.
 - Ships **may not overlap**. Ships may touch each other.
 - Placement is secret: the opponent never sees it.

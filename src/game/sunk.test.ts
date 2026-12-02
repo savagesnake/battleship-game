@@ -48,3 +48,19 @@ describe('allShipsSunk', () => {
     expect(allShipsSunk([], [])).toBe(false);
   });
 });
+
+describe('isSunk: the 5 × 2 Carrier', () => {
+  const carrier: PlacedShip = { name: 'Carrier', start: { row: 0, col: 0 }, orientation: 'horizontal' };
+  const hitsOn = (cells: [number, number][]) => cells.map(([row, col]) => ({ coord: { row, col }, result: 'hit' as const }));
+  const topRow: [number, number][] = [0, 1, 2, 3, 4].map((col) => [0, col]);
+  const bottomRow: [number, number][] = [0, 1, 2, 3, 4].map((col) => [1, col]);
+
+  it('stays afloat with one full row of hits', () => {
+    expect(isSunk(carrier, hitsOn(topRow))).toBe(false);
+  });
+
+  it('sinks only when all 10 cells are hit', () => {
+    expect(isSunk(carrier, hitsOn([...topRow, ...bottomRow.slice(0, 4)]))).toBe(false);
+    expect(isSunk(carrier, hitsOn([...topRow, ...bottomRow]))).toBe(true);
+  });
+});

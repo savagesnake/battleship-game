@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { ThemeId } from '../schemas/theme';
 import { tokens } from '../theme';
+import { SHIP_SIZE } from '../game/fleet';
 import { activeTheme, THEMES } from '../themes/activeTheme';
 import { assetKey, uiArtKey } from '../themes/assets';
 import type { Point } from './boardLayout';
@@ -58,8 +59,10 @@ export function drawThemeDisc(scene: Phaser.Scene, options: ThemeDiscOptions): P
   // The theme's flagship inside the disc.
   const shipKey = assetKey(themeId, 'ship', 'Carrier');
   if (scene.textures.exists(shipKey)) {
+    // Keep the flagship's real proportions (5 × 2 for the Carrier).
+    const { length, width } = SHIP_SIZE.Carrier;
     const shipWidth = (r - 13) * 2;
-    objects.push(scene.add.image(centre.x, centre.y, shipKey).setDisplaySize(shipWidth, shipWidth / 5));
+    objects.push(scene.add.image(centre.x, centre.y, shipKey).setDisplaySize(shipWidth, (shipWidth * width) / length));
   }
 
   const name = current.fonts.uppercase ? theme.label.toUpperCase() : theme.label;
