@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BOARD_SIZE } from '../game/constants';
 import { DEMO_VIEW } from '../game/demoView';
 import { randomFleet } from '../game/placement';
 import { createSeededRandom } from '../game/random';
@@ -56,7 +57,7 @@ describe('ActionSchema', () => {
 
   it.each([
     ['unknown type', { type: 'placeFleet', player: 'player1' }],
-    ['off-board coord', { type: 'fire', player: 'player1', coord: { row: 10, col: 0 } }],
+    ['off-board coord', { type: 'fire', player: 'player1', coord: { row: BOARD_SIZE, col: 0 } }],
     ['bad player', { type: 'fire', player: 'nobody', coord: { row: 0, col: 0 } }],
     ['missing coord', { type: 'fire', player: 'player1' }],
     ['surrender without player', { type: 'surrender' }],

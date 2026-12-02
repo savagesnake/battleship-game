@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BOARD_SIZE } from '../game/constants';
 import { CoordSchema } from './coord';
 
 describe('CoordSchema', () => {
@@ -12,7 +13,7 @@ describe('CoordSchema', () => {
 
   it.each([
     ['negative row', { row: -1, col: 0 }],
-    ['col past edge', { row: 0, col: 10 }],
+    ['col past edge', { row: 0, col: BOARD_SIZE }],
     ['non-integer', { row: 1.5, col: 2 }],
     ['missing col', { row: 3 }],
     ['string value', { row: '3', col: 2 }],

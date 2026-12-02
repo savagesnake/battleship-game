@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BOARD_SIZE } from './constants';
 import { createSeededRandom } from './random';
 import {
   hasPlacedShips,
@@ -56,18 +57,18 @@ describe('previewAt', () => {
   });
 
   it('is invalid and clipped past the edge', () => {
-    const preview = previewAt(initialPlacement(), { row: 0, col: 8 });
+    const preview = previewAt(initialPlacement(), { row: 0, col: BOARD_SIZE - 2 });
     expect(preview?.valid).toBe(false);
     expect(preview?.cells).toEqual([
-      { row: 0, col: 8 },
-      { row: 0, col: 9 },
+      { row: 0, col: BOARD_SIZE - 2 },
+      { row: 0, col: BOARD_SIZE - 1 },
     ]);
   });
 
   it('follows the current orientation', () => {
-    const preview = previewAt(rotate(initialPlacement()), { row: 0, col: 9 });
+    const preview = previewAt(rotate(initialPlacement()), { row: 0, col: BOARD_SIZE - 1 });
     expect(preview?.valid).toBe(true);
-    expect(preview?.cells.every((c) => c.col === 9)).toBe(true);
+    expect(preview?.cells.every((c) => c.col === BOARD_SIZE - 1)).toBe(true);
   });
 
   it('is invalid over another ship', () => {
@@ -90,7 +91,7 @@ describe('placeAt', () => {
 
   it('leaves state unchanged and reports why on an invalid spot', () => {
     const before = initialPlacement();
-    expect(placeAt(before, { row: 0, col: 6 })).toEqual({ state: before, error: 'out-of-bounds' });
+    expect(placeAt(before, { row: 0, col: BOARD_SIZE - 4 })).toEqual({ state: before, error: 'out-of-bounds' });
     const withCarrier = placeAt(before, { row: 0, col: 0 }).state;
     expect(placeAt(withCarrier, { row: 0, col: 1 })).toEqual({ state: withCarrier, error: 'overlap' });
   });

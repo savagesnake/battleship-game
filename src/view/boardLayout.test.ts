@@ -191,3 +191,15 @@ describe('fitWithin', () => {
     expect(fitWithin(344, 160, 344, 160)).toEqual({ width: 344, height: 160 });
   });
 });
+
+describe('board size on screen (SPEC §3, §8)', () => {
+  it('draws BOARD_SIZE cells per grid side at the theme cell size', () => {
+    expect(layout.gridPixels).toBe(BOARD_SIZE * tokens.sizes.cellSize);
+  });
+
+  it('sizes the canvas around the grid', () => {
+    const { margin } = tokens.spacing;
+    expect(layout.width).toBe(margin + tokens.sizes.labelGutter + layout.gridPixels + margin);
+    expect(layout.status.y + layout.status.height + margin).toBe(layout.height);
+  });
+});

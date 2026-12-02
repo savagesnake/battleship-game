@@ -3,12 +3,12 @@ import type { BoardView } from '../game/boardCells';
 import { COLUMN_LABELS, ROW_LABELS } from '../game/coordLabel';
 import { activeTheme } from '../themes/activeTheme';
 import { cellCenter, layout, type GridLayout } from './boardLayout';
-import { drawCell } from './drawCell';
 import { drawPeg } from './drawPeg';
 import { drawShip } from './drawShip';
+import { drawWater } from './drawWater';
 
 /**
- * One titled 10×10 grid with A–J / 1–10 labels, ship shapes and pegs.
+ * One titled grid with numbers across the top, letters down the left (SPEC §3), ships and pegs.
  * Returns a container so the scene can destroy and redraw it when state changes.
  */
 export function drawGrid(
@@ -42,10 +42,8 @@ export function drawGrid(
     objects.push(scene.add.text(grid.originX - labelCenterOffset, y, label, labelStyle).setOrigin(0.5));
   });
 
-  // Draw order matters: water, then ships, then pegs on top.
-  board.cells.forEach((cells, row) =>
-    cells.forEach((_, col) => objects.push(...drawCell(scene, grid, { row, col }))),
-  );
+  // Draw order matters: water and lines, then ships, then pegs on top.
+  objects.push(...drawWater(scene, grid));
   for (const { ship, sunk, revealed } of board.ships) objects.push(drawShip(scene, grid, ship, sunk, revealed));
   board.cells.forEach((cells, row) =>
     cells.forEach((cell, col) => {

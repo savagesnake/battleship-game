@@ -5,7 +5,7 @@ import { FLEET } from '../game/fleet';
 import { pirateTheme } from './pirate';
 
 const { text } = pirateTheme;
-const hit: ShotOutcome = { shooter: 'player1', coord: { row: 6, col: 1 }, result: 'hit', ship: 'Carrier', sunk: false, winner: null };
+const hit: ShotOutcome = { shooter: 'player1', coord: { row: 1, col: 6 }, result: 'hit', ship: 'Carrier', sunk: false, winner: null };
 
 describe('pirateTheme', () => {
   it('is titled Ironclad Grid: Pirates', () => {

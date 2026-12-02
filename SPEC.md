@@ -4,11 +4,11 @@
 
 ## 1. Overview
 
-A two-player guessing game. Each player secretly places a fleet of five ships on their own 10×10 grid, then players take turns calling coordinates to sink the opponent's ships. The first player to sink the entire enemy fleet wins.
+A two-player guessing game. Each player secretly places a fleet of five ships on their own 14×14 grid, then players take turns calling coordinates to sink the opponent's ships. The first player to sink the entire enemy fleet wins.
 
 **Name.** The game is called **Ironclad Grid**. Player-facing text (titles, ship names, messages) must not use "Battleship" as a name.
 
-This is a rebuild of the earlier [simple-battleship](https://github.com/savagesnake/simple-battleship) experiment (a 1-D, single-ship, `prompt()`-based prototype) as a full 10×10 browser game.
+This is a rebuild of the earlier [simple-battleship](https://github.com/savagesnake/simple-battleship) experiment (a 1-D, single-ship, `prompt()`-based prototype) as a full grid-based browser game (now 14×14).
 
 **Goal for v1:** simple, correct, playable. Visuals are intentionally plain and must be easy to restyle later (see §8).
 
@@ -26,11 +26,12 @@ This is a rebuild of the earlier [simple-battleship](https://github.com/savagesn
 
 ## 3. Board
 
-- Each player has two 10×10 grids:
+- Each player has two 14×14 grids:
   - **Ocean grid (lower section):** the player's own fleet, plus pegs for the opponent's shots against it.
   - **Target grid (upper section):** tracks the player's own shots at the opponent. Enemy ships are never shown here unless sunk (see §5.3).
-- Columns are labelled **A–J**, rows **1–10**. A coordinate is written like `B7`.
-- Internally, cells use zero-based `{ row: 0–9, col: 0–9 }`.
+- **Rows** are labelled with letters **A–N**, top to bottom, down the left side. **Columns** are numbered **1–14**, left to right, across the top.
+- A coordinate is written row letter then column number, like `C7` (row C, column 7).
+- Internally, cells use zero-based `{ row: 0–13, col: 0–13 }`. The size is the single constant `BOARD_SIZE`.
 
 ## 4. Fleet and placement
 
@@ -138,7 +139,8 @@ Post-MVP, the game uses **sprite art per theme**, with flat drawn shapes as a fa
 - **Font:** Classic uses **Teko** (SIL Open Font License; `public/fonts/Teko.ttf` + `OFL.txt`), uppercase for buttons and headings. Pirate keeps its serif font. If the font fails to load, the system font is used.
 - **Loading:** a Boot scene preloads every theme's art and the brand art before the menu, with a progress bar.
 - **Fallback:** if an image is missing, that piece is drawn as a flat shape (rectangle ship, flat water, circle peg) and a warning is logged; the game keeps working. Unit tests fail on missing art so it's caught before deploy.
-- Rendering goes through the view helpers (`drawCell`, `drawPeg`, `drawShip`, …), the only code that draws.
+- Rendering goes through the view helpers (`drawGrid`, `drawWater`, `drawPeg`, `drawShip`, …), the only code that draws. Each grid's water is one tiled sprite and its lines one Graphics object, not one object per cell, so redraws stay cheap on the 14×14 board.
+- Cells are 32 px, so the game area is about 520 × 1144 px; it scales down to fit smaller windows.
 - Board layout (cell size, grid offsets) is computed from the shared tokens, so changing cell size reflows the layout.
 - Game logic never imports Phaser or themes. Text it produces (announcements) uses wording passed in from the theme.
 
@@ -182,7 +184,7 @@ All player-facing text lives in the theme (`src/themes/<theme>.ts`). Long themed
 - **`src/schemas/`** — Zod schemas for core data (coordinate, ship, placement, shot, game state). Used to validate state at boundaries (e.g. loading saved state, debug input).
 - **`src/scenes/`** — Phaser scenes: `Menu`, `Placement`, `Battle`, `GameOver`.
 - **`src/theme.ts`** — visual tokens (§8).
-- **`src/view/`** — the only code that draws: `drawGrid`, `drawCell`, `drawShip`, `drawPeg`, `drawButton`. `boardLayout.ts` computes all positions (grid origins, cell ↔ pixel) from theme tokens.
+- **`src/view/`** — the only code that draws: `drawGrid`, `drawWater`, `drawShip`, `drawPeg`, `drawButton`, `drawPlate`, `drawPanel`. `boardLayout.ts` computes all positions (grid origins, cell ↔ pixel) from theme tokens.
 - **Board views** — `oceanBoard(view)` and `targetBoard(view)` in `src/game/boardCells.ts` turn a player's view into per-cell state and ship shapes; the target grid only ever includes sunk enemy ships.
 - State changes go through pure functions like `placeShip(board, ship) → board | error` and `fireShot(state, coord) → { state, result }`.
 - **Randomness is injected** as a `Random` (`() => number` in [0, 1)) from `src/game/random.ts`. Scenes pass `Math.random`; tests pass `createSeededRandom(seed)`. Game code never calls `Math.random` itself.

@@ -4,8 +4,8 @@ import { announce, describeShot, shotStatus } from './announce';
 import type { ShotOutcome } from './game';
 
 const text = classicTheme.text;
-const miss: ShotOutcome = { shooter: 'player1', coord: { row: 6, col: 1 }, result: 'miss', winner: null };
-const hit: ShotOutcome = { shooter: 'player1', coord: { row: 6, col: 1 }, result: 'hit', ship: 'Cruiser', sunk: false, winner: null };
+const miss: ShotOutcome = { shooter: 'player1', coord: { row: 1, col: 6 }, result: 'miss', winner: null };
+const hit: ShotOutcome = { shooter: 'player1', coord: { row: 1, col: 6 }, result: 'hit', ship: 'Cruiser', sunk: false, winner: null };
 const sunk: ShotOutcome = { ...hit, sunk: true };
 const computerHit: ShotOutcome = { shooter: 'player2', coord: { row: 2, col: 2 }, result: 'hit', ship: 'Destroyer', sunk: false, winner: null };
 

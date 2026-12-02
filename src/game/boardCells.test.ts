@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { BOARD_SIZE } from './constants';
 import type { PlayerView } from '../schemas/playerView';
 import { oceanBoard, startingView, targetBoard } from './boardCells';
 
 const empty: PlayerView = { fleet: [], incomingShots: [], outgoingShots: [], sunkEnemyShips: [], revealedEnemyShips: [] };
 
 describe('oceanBoard', () => {
-  it('is a 10×10 empty grid for an empty view', () => {
+  it('is an empty BOARD_SIZE × BOARD_SIZE grid for an empty view', () => {
     const { cells, ships } = oceanBoard(empty);
-    expect(cells).toHaveLength(10);
-    expect(cells.every((row) => row.length === 10)).toBe(true);
+    expect(cells).toHaveLength(BOARD_SIZE);
+    expect(cells.every((row) => row.length === BOARD_SIZE)).toBe(true);
     expect(cells.flat().every((c) => c.ship === 'none' && c.peg === 'none')).toBe(true);
     expect(ships).toEqual([]);
   });

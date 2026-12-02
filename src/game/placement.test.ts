@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BOARD_SIZE } from './constants';
 import type { PlacedShip, ShipName } from '../schemas/ship';
 import { DEMO_VIEW } from './demoView';
 import { shipCells } from './fleet';
@@ -23,19 +24,20 @@ const ship = (
 
 describe('isInBounds', () => {
   it('accepts a Carrier reaching the right edge and rejects one past it', () => {
-    expect(isInBounds(ship('Carrier', 0, 5))).toBe(true);
-    expect(isInBounds(ship('Carrier', 0, 6))).toBe(false);
+    expect(isInBounds(ship('Carrier', 0, BOARD_SIZE - 5))).toBe(true);
+    expect(isInBounds(ship('Carrier', 0, BOARD_SIZE - 4))).toBe(false);
   });
 
   it('accepts a Carrier reaching the bottom edge and rejects one past it', () => {
-    expect(isInBounds(ship('Carrier', 5, 0, 'vertical'))).toBe(true);
-    expect(isInBounds(ship('Carrier', 6, 0, 'vertical'))).toBe(false);
+    expect(isInBounds(ship('Carrier', BOARD_SIZE - 5, 0, 'vertical'))).toBe(true);
+    expect(isInBounds(ship('Carrier', BOARD_SIZE - 4, 0, 'vertical'))).toBe(false);
   });
 
-  it('fits a Destroyer into the J10 corner', () => {
-    expect(isInBounds(ship('Destroyer', 8, 9, 'vertical'))).toBe(true);
-    expect(isInBounds(ship('Destroyer', 9, 8, 'horizontal'))).toBe(true);
-    expect(isInBounds(ship('Destroyer', 9, 9, 'vertical'))).toBe(false);
+  it('fits a Destroyer into the bottom-right corner (N14)', () => {
+    const last = BOARD_SIZE - 1;
+    expect(isInBounds(ship('Destroyer', last - 1, last, 'vertical'))).toBe(true);
+    expect(isInBounds(ship('Destroyer', last, last - 1, 'horizontal'))).toBe(true);
+    expect(isInBounds(ship('Destroyer', last, last, 'vertical'))).toBe(false);
   });
 });
 
@@ -45,8 +47,8 @@ describe('orientation', () => {
   });
 
   it('can be valid one way and invalid the other near an edge', () => {
-    expect(checkPlacement([], ship('Carrier', 0, 6, 'horizontal'))).toBe('out-of-bounds');
-    expect(checkPlacement([], ship('Carrier', 0, 6, 'vertical'))).toBeNull();
+    expect(checkPlacement([], ship('Carrier', 0, BOARD_SIZE - 4, 'horizontal'))).toBe('out-of-bounds');
+    expect(checkPlacement([], ship('Carrier', 0, BOARD_SIZE - 4, 'vertical'))).toBeNull();
   });
 });
 
@@ -81,7 +83,7 @@ describe('placeShip', () => {
   it('reports why a placement was refused', () => {
     const fleet = [ship('Cruiser', 0, 0)];
     expect(placeShip(fleet, ship('Cruiser', 5, 5))).toEqual({ ok: false, error: 'already-placed' });
-    expect(placeShip(fleet, ship('Carrier', 9, 7))).toEqual({ ok: false, error: 'out-of-bounds' });
+    expect(placeShip(fleet, ship('Carrier', BOARD_SIZE - 1, BOARD_SIZE - 3))).toEqual({ ok: false, error: 'out-of-bounds' });
     expect(placeShip(fleet, ship('Destroyer', 0, 1, 'vertical'))).toEqual({ ok: false, error: 'overlap' });
   });
 });
@@ -115,16 +117,16 @@ describe('isValidFleet', () => {
   });
 
   it('rejects a ship off the board', () => {
-    const fleet = DEMO_VIEW.fleet.map((s) => (s.name === 'Destroyer' ? ship('Destroyer', 9, 9) : s));
+    const fleet = DEMO_VIEW.fleet.map((s) => (s.name === 'Destroyer' ? ship('Destroyer', BOARD_SIZE - 1, BOARD_SIZE - 1) : s));
     expect(isValidFleet(fleet)).toBe(false);
   });
 });
 
 describe('validPlacements', () => {
   it('counts every legal spot on an empty board', () => {
-    // Destroyer: 9 starts per row × 10 rows, both orientations.
-    expect(validPlacements([], 'Destroyer')).toHaveLength(180);
-    expect(validPlacements([], 'Carrier')).toHaveLength(120);
+    // A ship of length L has (BOARD_SIZE - L + 1) starts per line × BOARD_SIZE lines, in both orientations.
+    expect(validPlacements([], 'Destroyer')).toHaveLength((BOARD_SIZE - 1) * BOARD_SIZE * 2);
+    expect(validPlacements([], 'Carrier')).toHaveLength((BOARD_SIZE - 4) * BOARD_SIZE * 2);
   });
 
   it('only returns spots that pass checkPlacement', () => {

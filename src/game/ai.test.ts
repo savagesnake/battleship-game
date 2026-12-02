@@ -3,6 +3,7 @@ import type { Coord } from '../schemas/coord';
 import type { PlacedShip } from '../schemas/ship';
 import type { Shot } from '../schemas/shot';
 import { chooseShot, huntShot, targetCandidates, unresolvedHits, type AiKnowledge } from './ai';
+import { BOARD_SIZE } from './constants';
 import { formatCoord, parseCoord } from './coordLabel';
 import { shipCells } from './fleet';
 import { randomFleet } from './placement';
@@ -38,10 +39,10 @@ describe('hunt mode', () => {
     expect(chooseShot(knowing([]), createSeededRandom(4))).toEqual(chooseShot(knowing([]), createSeededRandom(4)));
   });
 
-  it('never repeats a cell over all 100 shots', () => {
+  it('never repeats a cell over every shot on the board', () => {
     const random = createSeededRandom(11);
     const shots: Shot[] = [];
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < BOARD_SIZE * BOARD_SIZE; i++) {
       const coord = huntShot(knowing(shots), random);
       expect(shots.some((s) => s.coord.row === coord.row && s.coord.col === coord.col)).toBe(false);
       shots.push({ coord, result: 'miss' });
@@ -70,7 +71,7 @@ describe('target mode', () => {
 
   it('takes the other end when one end is blocked', () => {
     expect(choicesOver(knowing([hit('E5'), hit('F5'), miss('D5')]))).toEqual(['G5']);
-    expect(choicesOver(knowing([hit('I1'), hit('J1')]))).toEqual(['H1']);
+    expect(choicesOver(knowing([hit('M1'), hit('N1')]))).toEqual(['L1']);
   });
 
   it('falls back to all neighbours when both line ends are blocked', () => {
@@ -84,16 +85,16 @@ describe('after a sink', () => {
   const destroyer: PlacedShip = { name: 'Destroyer', start: at('E5'), orientation: 'horizontal' };
 
   it('ignores hits on sunk ships and goes back to hunting', () => {
-    const knowledge = knowing([hit('E5'), hit('F5')], [destroyer]);
+    const knowledge = knowing([hit('E5'), hit('E6')], [destroyer]);
     expect(unresolvedHits(knowledge)).toEqual([]);
     expect(targetCandidates(knowledge)).toEqual([]);
   });
 
   it('keeps targeting a second ship hit next to the sunk one', () => {
-    // Destroyer E5–F5 sunk; E6 was a hit on another ship below it.
-    const knowledge = knowing([hit('E5'), hit('F5'), hit('E6')], [destroyer]);
-    expect(labels(unresolvedHits(knowledge))).toEqual(['E6']);
-    expect(choicesOver(knowledge)).toEqual(['D6', 'E7', 'F6']);
+    // Destroyer E5–E6 sunk; F5 (the row below) was a hit on another ship.
+    const knowledge = knowing([hit('E5'), hit('E6'), hit('F5')], [destroyer]);
+    expect(labels(unresolvedHits(knowledge))).toEqual(['F5']);
+    expect(choicesOver(knowledge)).toEqual(['F4', 'F6', 'G5']);
   });
 
   it('hunts when a hit has no open neighbours left', () => {
@@ -120,8 +121,8 @@ function shotsToSink(fleet: PlacedShip[], seed: number, pick = chooseShot): numb
 describe('full games (seeded)', () => {
   const games = Array.from({ length: 200 }, (_, seed) => randomFleet(createSeededRandom(10_000 + seed)));
 
-  it('never repeats a cell and always sinks the fleet within 100 shots', () => {
-    games.forEach((fleet, seed) => expect(shotsToSink(fleet, seed)).toBeLessThanOrEqual(100));
+  it('never repeats a cell and always sinks the fleet before running out of cells', () => {
+    games.forEach((fleet, seed) => expect(shotsToSink(fleet, seed)).toBeLessThanOrEqual(BOARD_SIZE * BOARD_SIZE));
   });
 
   it('needs clearly fewer shots than pure random hunting', () => {
@@ -129,7 +130,8 @@ describe('full games (seeded)', () => {
       games.reduce((sum, fleet, seed) => sum + shotsToSink(fleet, seed, pick), 0) / games.length;
     const hunting = average(chooseShot);
     const randomOnly = average(huntShot);
-    expect(hunting).toBeLessThan(80);
-    expect(randomOnly).toBeGreaterThan(90);
+    // On 14 × 14, measured over 1000 games: hunt/target averages ~108 shots, random ~186.
+    expect(hunting).toBeLessThan(130);
+    expect(randomOnly).toBeGreaterThan(170);
   });
 });
