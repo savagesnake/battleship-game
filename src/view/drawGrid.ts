@@ -2,10 +2,12 @@ import Phaser from 'phaser';
 import type { BoardView } from '../game/boardCells';
 import { COLUMN_LABELS, ROW_LABELS } from '../game/coordLabel';
 import { activeTheme } from '../themes/activeTheme';
+import { assetKey } from '../themes/assets';
 import { cellCenter, layout, type GridLayout } from './boardLayout';
 import { drawPeg } from './drawPeg';
 import { drawShip } from './drawShip';
 import { drawWater } from './drawWater';
+import { hiddenHitCells, isHitHidden } from './pegVisibility';
 
 /**
  * One titled grid with numbers across the top, letters down the left (SPEC §3), ships and pegs.
@@ -17,7 +19,7 @@ export function drawGrid(
   title: string,
   board: BoardView,
 ): Phaser.GameObjects.Container {
-  const { colors, fonts } = activeTheme();
+  const { colors, fonts, id } = activeTheme();
   const labelStyle = { fontFamily: fonts.family, fontSize: fonts.labelSize, color: colors.label };
   const objects: Phaser.GameObjects.GameObject[] = [];
 
@@ -45,9 +47,12 @@ export function drawGrid(
   // Draw order matters: water and lines, then ships, then pegs on top.
   objects.push(...drawWater(scene, grid));
   for (const { ship, sunk, revealed } of board.ships) objects.push(drawShip(scene, grid, ship, sunk, revealed));
+  // Sunk ships drawn with damaged art show the damage themselves, so their hit markers are left off.
+  const hidden = hiddenHitCells(board, (name) => scene.textures.exists(assetKey(id, 'shipSunk', name)));
   board.cells.forEach((cells, row) =>
     cells.forEach((cell, col) => {
-      if (cell.peg !== 'none') objects.push(drawPeg(scene, grid, { row, col }, cell.peg));
+      if (cell.peg === 'none' || (cell.peg === 'hit' && isHitHidden(hidden, row, col))) return;
+      objects.push(drawPeg(scene, grid, { row, col }, cell.peg));
     }),
   );
 
