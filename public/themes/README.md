@@ -10,11 +10,11 @@ File names below are the Classic theme's. Other themes name their ship files aft
 
 | File | Size (px) | Notes |
 |---|---|---|
-| `ships/carrier.svg` | 320 × 128 | 5 cells long × **2 cells wide** |
-| `ships/dreadnought.svg` | 256 × 64 | 4 cells |
-| `ships/cruiser.svg` | 192 × 64 | 3 cells |
-| `ships/submarine.svg` | 192 × 64 | 3 cells |
-| `ships/destroyer.svg` | 128 × 64 | 2 cells |
+| `ships/carrier.png` (+ `carrier-sunk.png`) | 320 long | 5 cells long × **2 cells wide** |
+| `ships/dreadnought.png` (+ `-sunk`) | 256 long | 4 cells |
+| `ships/cruiser.png` (+ `-sunk`) | 192 long | 3 cells |
+| `ships/submarine.png` (+ `-sunk`) | 192 long | 3 cells |
+| `ships/destroyer.png` (+ `-sunk`) | 128 long | 2 cells |
 | `water.svg` | 64 × 64 | One grid cell; must tile seamlessly (left/right and top/bottom edges match) |
 | `peg-hit.svg` | 64 × 64 | Hit marker, drawn over ships and water |
 | `peg-miss.svg` | 64 × 64 | Miss marker |
@@ -26,7 +26,20 @@ File names below are the Classic theme's. Other themes name their ship files aft
 - **Size = length × 64 by width × 64.** Most ships are one cell wide (64 px tall); the Carrier is two cells wide (128 px tall).
 - **Transparent background** for ships and pegs. The water tile is opaque.
 - **Leave a little margin.** Ships are drawn a few pixels inside their cells (`shipInset`).
-- **Sunk ships are tinted** with the theme's `shipSunk` colour (multiplied), so light art reads best.
+- **Ship art keeps its own proportions.** It's drawn as long as the ship's cells and centred across them; art thinner than the cells looks slimmer rather than stretched. Ideal art matches the cells (length × 64 by width × 64), like the Carrier and Dreadnought.
+- **Sunk ships:** a theme can supply damaged art per ship (`shipsSunk` in its theme file, e.g. `carrier-sunk.png`), shown when that ship is sunk. Ships without damaged art are tinted with the theme's `shipSunk` colour instead (multiplied), so light art reads best.
+
+**Classic ships** are PNG cut-outs from `design/image-ship-spritte.png` (intact left, damaged right; x, y, width × height on the sheet), cropped and resized with macOS `sips`:
+
+| Ship | Intact | Damaged |
+|---|---|---|
+| Carrier | 55, 68, 681 × 272 | 811, 53, 758 × 293 (bow touches the sheet edge) |
+| Dreadnought | 58, 472, 728 × 184 | 819, 471, 750 × 190 (bow touches the sheet edge) |
+| Cruiser | 67, 823, 687 × 119 | 846, 806, 691 × 146 |
+| Destroyer | 94, 1138, 599 × 86 | 868, 1126, 634 × 110 |
+| Submarine | 70, 1422, 631 × 116 | 809, 1416, 707 × 128 |
+
+To replace one, export it transparent and bow-right, and save it under the same file name.
 - SVG or PNG both work. **SVG files must set `width` and `height` attributes** on the `<svg>` element
   to the sizes above (e.g. `<svg width="320" height="64" …>`); the game rasterises them at that size.
 

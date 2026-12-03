@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOARD_SIZE } from '../game/constants';
 import { tokens } from '../theme';
-import { cellAt, cellCenter, computeLayout, fitWithin, layout, menuLayout, placementLayout, type LayoutTokens } from './boardLayout';
+import { cellAt, cellCenter, computeLayout, fitShipArt, fitWithin, layout, menuLayout, placementLayout, type LayoutTokens } from './boardLayout';
 
 const bottomOf = (grid: { originY: number }) => grid.originY + layout.gridPixels;
 
@@ -201,5 +201,28 @@ describe('board size on screen (SPEC §3, §8)', () => {
     const { margin } = tokens.spacing;
     expect(layout.width).toBe(margin + tokens.sizes.labelGutter + layout.gridPixels + margin);
     expect(layout.status.y + layout.status.height + margin).toBe(layout.height);
+  });
+});
+
+describe('fitShipArt', () => {
+  it('limits long, thin art by the slot length and keeps its shape', () => {
+    // The Cruiser art (192 × 33) in a 3-cell slot (88 × 24): length-limited, thinner than the slot.
+    const size = fitShipArt(192, 33, 88, 24);
+    expect(size.width).toBeCloseTo(88);
+    expect(size.height).toBeLessThan(24);
+    expect(size.width / size.height).toBeCloseTo(192 / 33);
+  });
+
+  it('limits wide art by the slot thickness', () => {
+    const size = fitShipArt(200, 100, 300, 50);
+    expect(size).toEqual({ width: 100, height: 50 });
+  });
+
+  it('fills a slot with matching proportions exactly', () => {
+    expect(fitShipArt(320, 128, 152, 60.8)).toEqual({ width: 152, height: 60.8 });
+  });
+
+  it('enlarges small art up to the slot', () => {
+    expect(fitShipArt(10, 2, 100, 50)).toEqual({ width: 100, height: 20 });
   });
 });

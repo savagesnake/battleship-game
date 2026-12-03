@@ -102,6 +102,8 @@ export interface ThemeText extends AnnounceText {
  */
 export interface ThemeAssets {
   ships: Readonly<Record<ShipName, string>>;
+  /** Optional damaged/burning art shown when a ship is sunk; ships without it are tinted instead. */
+  shipsSunk?: Partial<Record<ShipName, string>>;
   water: string;
   pegHit: string;
   pegMiss: string;

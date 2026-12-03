@@ -6,13 +6,25 @@ describe('assetKey', () => {
   it('builds per-theme texture keys', () => {
     expect(assetKey('classic', 'ship', 'Carrier')).toBe('classic:ship:Carrier');
     expect(assetKey('classic', 'water')).toBe('classic:water');
+    expect(assetKey('classic', 'shipSunk', 'Carrier')).toBe('classic:shipSunk:Carrier');
   });
 });
 
 describe('themeAssets', () => {
-  it('lists 5 ships and 3 tiles with source sizes from the cell size', () => {
+  it('lists Classic\'s 5 ships, 5 sunk ships and 3 tiles', () => {
     const list = themeAssets(THEMES.classic, 64);
+    expect(list).toHaveLength(13);
+    expect(list.filter((a) => a.key.startsWith('classic:shipSunk:'))).toHaveLength(5);
+  });
+
+  it('lists no sunk art for themes without it (Pirate keeps the tint)', () => {
+    const list = themeAssets(THEMES.pirate, 64);
     expect(list).toHaveLength(8);
+    expect(list.some((a) => a.key.includes(':shipSunk:'))).toBe(false);
+  });
+
+  it('documents the source size from the cell size', () => {
+    const list = themeAssets(THEMES.classic, 64);
     expect(list.find((a) => a.key === 'classic:ship:Carrier')).toMatchObject({ width: 320, height: 128 });
     expect(list.find((a) => a.key === 'classic:ship:Destroyer')).toMatchObject({ width: 128, height: 64 });
     expect(list.find((a) => a.key === 'classic:water')).toMatchObject({ width: 64, height: 64 });

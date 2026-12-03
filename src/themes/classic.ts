@@ -103,11 +103,18 @@ export const classicTheme = {
   },
   assets: {
     ships: {
-      Carrier: 'themes/classic/ships/carrier.svg',
-      Battleship: 'themes/classic/ships/dreadnought.svg',
-      Cruiser: 'themes/classic/ships/cruiser.svg',
-      Submarine: 'themes/classic/ships/submarine.svg',
-      Destroyer: 'themes/classic/ships/destroyer.svg',
+      Carrier: 'themes/classic/ships/carrier.png',
+      Battleship: 'themes/classic/ships/dreadnought.png',
+      Cruiser: 'themes/classic/ships/cruiser.png',
+      Submarine: 'themes/classic/ships/submarine.png',
+      Destroyer: 'themes/classic/ships/destroyer.png',
+    },
+    shipsSunk: {
+      Carrier: 'themes/classic/ships/carrier-sunk.png',
+      Battleship: 'themes/classic/ships/dreadnought-sunk.png',
+      Cruiser: 'themes/classic/ships/cruiser-sunk.png',
+      Submarine: 'themes/classic/ships/submarine-sunk.png',
+      Destroyer: 'themes/classic/ships/destroyer-sunk.png',
     },
     water: 'themes/classic/water.svg',
     pegHit: 'themes/classic/peg-hit.svg',

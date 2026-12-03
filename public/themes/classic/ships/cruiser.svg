@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="64" viewBox="0 0 192 64">
-  <!-- Placeholder: cruiser, bow right. -->
-  <path d="M8 20 H160 L186 32 L160 44 H8 L4 37 V27 Z" fill="#6f7b86" stroke="#3c444c" stroke-width="2"/>
-  <rect x="70" y="23" width="36" height="18" rx="3" fill="#8a96a1" stroke="#3c444c" stroke-width="2"/>
-  <circle cx="136" cy="32" r="7" fill="#59636d" stroke="#3c444c" stroke-width="2"/>
-  <path d="M142 32 H156" stroke="#3c444c" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="40" cy="32" r="6" fill="#59636d" stroke="#3c444c" stroke-width="2"/>
-</svg>

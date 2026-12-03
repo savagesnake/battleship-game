@@ -24,11 +24,11 @@ export function themeUiArt(theme: VisualTheme): { key: string; path: string }[] 
   );
 }
 
-export type AssetKind = 'ship' | 'water' | 'pegHit' | 'pegMiss';
+export type AssetKind = 'ship' | 'shipSunk' | 'water' | 'pegHit' | 'pegMiss';
 
-/** Texture key for one theme's sprite, e.g. "classic:ship:Carrier" or "pirate:water". */
+/** Texture key for one theme's sprite, e.g. "classic:ship:Carrier", "classic:shipSunk:Carrier" or "pirate:water". */
 export function assetKey(themeId: ThemeId, kind: AssetKind, ship?: ShipName): string {
-  return kind === 'ship' ? `${themeId}:ship:${ship ?? ''}` : `${themeId}:${kind}`;
+  return kind === 'ship' || kind === 'shipSunk' ? `${themeId}:${kind}:${ship ?? ''}` : `${themeId}:${kind}`;
 }
 
 export interface AssetToLoad {
@@ -39,7 +39,10 @@ export interface AssetToLoad {
   height: number;
 }
 
-/** Everything a theme needs loaded. Ship art is `length` cells long and `width` cells thick (drawn bow-right). */
+/**
+ * Everything a theme needs loaded. Ship art is drawn bow-right at 64 px per cell of length; its
+ * height follows the art (the game keeps its proportions). Sunk art is included when the theme has it.
+ */
 export function themeAssets(theme: VisualTheme, cellPx: number): AssetToLoad[] {
   const ships = FLEET.map(({ name, length, width }) => ({
     key: assetKey(theme.id, 'ship', name),
@@ -47,11 +50,17 @@ export function themeAssets(theme: VisualTheme, cellPx: number): AssetToLoad[] {
     width: length * cellPx,
     height: width * cellPx,
   }));
+  const sunkShips = FLEET.flatMap(({ name, length, width }) => {
+    const path = theme.assets.shipsSunk?.[name];
+    return path
+      ? [{ key: assetKey(theme.id, 'shipSunk', name), path, width: length * cellPx, height: width * cellPx }]
+      : [];
+  });
   const tiles = (['water', 'pegHit', 'pegMiss'] as const).map((kind) => ({
     key: assetKey(theme.id, kind),
     path: theme.assets[kind],
     width: cellPx,
     height: cellPx,
   }));
-  return [...ships, ...tiles];
+  return [...ships, ...sunkShips, ...tiles];
 }
