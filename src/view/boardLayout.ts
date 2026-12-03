@@ -271,3 +271,19 @@ export function fitWithin(
   const scale = Math.min(maxWidth / width, maxHeight / height, 1);
   return { width: width * scale, height: height * scale };
 }
+
+/**
+ * Size for ship art inside its slot (length × width cells) that keeps the art's own proportions,
+ * centred by the caller. Unlike `fitWithin` it may enlarge, since art is drawn at 64 px per cell and
+ * shown at the board's cell size. Long thin art is limited by the slot's length, wide art by its
+ * thickness (SPEC §8).
+ */
+export function fitShipArt(
+  artWidth: number,
+  artHeight: number,
+  slotLength: number,
+  slotThickness: number,
+): { width: number; height: number } {
+  const scale = Math.min(slotLength / artWidth, slotThickness / artHeight);
+  return { width: artWidth * scale, height: artHeight * scale };
+}

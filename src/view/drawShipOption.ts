@@ -4,7 +4,7 @@ import type { ShipName } from '../schemas/ship';
 import { tokens } from '../theme';
 import { activeTheme } from '../themes/activeTheme';
 import { assetKey } from '../themes/assets';
-import type { Rect } from './boardLayout';
+import { fitShipArt, type Rect } from './boardLayout';
 import { createPlate, type PlateState } from './drawPlate';
 
 export type ShipOptionState = 'selected' | 'available' | 'placed';
@@ -54,11 +54,11 @@ export function drawShipOption(
   // Ship sprite when the theme has one; otherwise a length × width block of small squares.
   const icon: Phaser.GameObjects.GameObject[] = scene.textures.exists(key)
     ? [
-        scene.add
-          .image(right, midY, key)
-          .setOrigin(1, 0.5)
-          .setDisplaySize(unit * length, unit * thick)
-          .setAlpha(fadedAlpha),
+        (() => {
+          const image = scene.add.image(right, midY, key).setOrigin(1, 0.5).setAlpha(fadedAlpha);
+          const size = fitShipArt(image.width, image.height, unit * length, unit * thick);
+          return image.setDisplaySize(size.width, size.height);
+        })(),
       ]
     : Array.from({ length: length * thick }, (_, i) => {
         const step = sizes.pickerSquareSize + sizes.pickerSquareGap;

@@ -4,7 +4,7 @@ import type { PlacedShip } from '../schemas/ship';
 import { tokens } from '../theme';
 import { activeTheme } from '../themes/activeTheme';
 import { assetKey } from '../themes/assets';
-import { cellTopLeft, type GridLayout } from './boardLayout';
+import { cellTopLeft, fitShipArt, type GridLayout } from './boardLayout';
 
 /**
  * One shape for the whole ship (SPEC §8). Uses the theme's sprite when loaded, rotated for vertical
@@ -29,12 +29,17 @@ export function drawShip(
   const centreX = x + (horizontal ? along : across) / 2;
   const centreY = y + (horizontal ? across : along) / 2;
 
-  const key = assetKey(id, 'ship', ship.name);
+  // Sunk ships use the theme's damaged art when it has some (no tint); otherwise the intact art, tinted.
+  const sunkKey = assetKey(id, 'shipSunk', ship.name);
+  const useSunkArt = sunk && scene.textures.exists(sunkKey);
+  const key = useSunkArt ? sunkKey : assetKey(id, 'ship', ship.name);
   if (scene.textures.exists(key)) {
-    // Art is drawn horizontal (bow right); size it along its own length, then rotate into place.
-    const image = scene.add.image(centreX, centreY, key).setDisplaySize(length, thickness);
+    // Art is drawn horizontal (bow right). Keep its proportions within the ship's cells, then rotate.
+    const image = scene.add.image(centreX, centreY, key);
+    const size = fitShipArt(image.width, image.height, length, thickness);
+    image.setDisplaySize(size.width, size.height);
     if (!horizontal) image.setAngle(90);
-    if (sunk) image.setTint(colors.shipSunk);
+    if (sunk && !useSunkArt) image.setTint(colors.shipSunk);
     // Revealed after the game: faded, so it reads differently from ships actually sunk.
     if (revealed) image.setAlpha(tokens.sizes.revealedAlpha);
     return image;
