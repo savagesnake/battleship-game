@@ -104,6 +104,11 @@ export interface ThemeAssets {
   ships: Readonly<Record<ShipName, string>>;
   /** Optional damaged/burning art shown when a ship is sunk; ships without it are tinted instead. */
   shipsSunk?: Partial<Record<ShipName, string>>;
+  /**
+   * How ship art fits its cells on the board: `contain` (default) keeps it inside the cells; `fillLength`
+   * draws it the full length of the ship, so chunky hulls overhang the cells a little sideways.
+   */
+  shipArtFit?: ShipArtFit;
   water: string;
   pegHit: string;
   pegMiss: string;
@@ -113,6 +118,8 @@ export interface ThemeAssets {
    */
   ui?: Partial<Record<UiArtSlot, string>>;
 }
+
+export type ShipArtFit = 'contain' | 'fillLength';
 
 export type UiArtSlot = 'plate' | 'panel' | 'disc' | 'discSelected';
 

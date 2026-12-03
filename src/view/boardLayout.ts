@@ -1,6 +1,7 @@
 import { BOARD_SIZE } from '../game/constants';
 import type { Coord } from '../schemas/coord';
 import { tokens as sharedTokens } from '../theme';
+import type { ShipArtFit } from '../themes/types';
 
 /** The subset of shared tokens layout depends on, so tests can try other sizes. */
 export interface LayoutTokens {
@@ -276,14 +277,16 @@ export function fitWithin(
  * Size for ship art inside its slot (length × width cells) that keeps the art's own proportions,
  * centred by the caller. Unlike `fitWithin` it may enlarge, since art is drawn at 64 px per cell and
  * shown at the board's cell size. Long thin art is limited by the slot's length, wide art by its
- * thickness (SPEC §8).
+ * thickness (SPEC §8). With `fillLength` the art always spans the slot length and may be thicker than the slot.
  */
 export function fitShipArt(
   artWidth: number,
   artHeight: number,
   slotLength: number,
   slotThickness: number,
+  fit: ShipArtFit = 'contain',
 ): { width: number; height: number } {
-  const scale = Math.min(slotLength / artWidth, slotThickness / artHeight);
+  const lengthScale = slotLength / artWidth;
+  const scale = fit === 'fillLength' ? lengthScale : Math.min(lengthScale, slotThickness / artHeight);
   return { width: artWidth * scale, height: artHeight * scale };
 }
