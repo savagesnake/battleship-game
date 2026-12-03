@@ -157,8 +157,8 @@ describe('viewFor', () => {
 const playUntilSunk = (keepAfloat: string[] = []): GameState => {
   let state = newGame();
   const targets = fleetB.filter((ship) => !keepAfloat.includes(ship.name)).flatMap(shipCells);
-  // Human fleetA sits in cols 0–4 on even rows, so odd rows are safe misses for player2.
-  const safeMisses = Array.from({ length: 50 }, (_, i) => ({ row: (i % 5) * 2 + 1, col: Math.floor(i / 5) }));
+  // Both fixture fleets sit in rows 0–8, so rows 10 and below are guaranteed misses.
+  const safeMisses = Array.from({ length: 50 }, (_, i) => ({ row: 10 + (i % 4), col: Math.floor(i / 4) }));
   targets.forEach((coord, i) => {
     state = mustFire(state, 'player1', coord.row, coord.col);
     const miss = safeMisses[i];
@@ -195,7 +195,7 @@ describe('applyAction: win condition (SPEC §5.3)', () => {
   it('lets the computer win too', () => {
     let state = mustFire(newGame(), 'player1', 9, 9);
     const humanCells = fleetA.flatMap(shipCells);
-    const safe = Array.from({ length: 40 }, (_, i) => ({ row: (i % 5) * 2 + 1, col: 5 + Math.floor(i / 5) }));
+    const safe = Array.from({ length: 40 }, (_, i) => ({ row: 10 + (i % 4), col: Math.floor(i / 4) }));
     humanCells.forEach((coord, i) => {
       state = mustFire(state, 'player2', coord.row, coord.col);
       const miss = safe[i];

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SHIP_LENGTH } from '../game/fleet';
+import { FLEET, SHIP_SIZE } from '../game/fleet';
 import type { ShipName } from '../schemas/ship';
 import { tokens } from '../theme';
 import { activeTheme } from '../themes/activeTheme';
@@ -42,26 +42,33 @@ export function drawShipOption(
     .setOrigin(0, 0.5)
     .setShadow(0, 1, colors.textShadow, 1);
 
-  const length = SHIP_LENGTH[name];
+  const { length, width: thick } = SHIP_SIZE[name];
   const right = row.x + width - sizes.pickerPadding;
   const fadedAlpha = state === 'placed' ? sizes.placedAlpha : 1;
   const key = assetKey(id, 'ship', name);
+  // One scale for every row, small enough that the widest ship (the 2-wide Carrier) fits the row,
+  // so the icons stay in proportion to each other.
+  const maxThick = Math.max(...FLEET.map((ship) => ship.width));
+  const unit = Math.min(sizes.pickerShipHeight, (height - sizes.bevel * 2) / maxThick);
 
-  // Ship sprite when the theme has one; otherwise one small square per cell of length.
+  // Ship sprite when the theme has one; otherwise a length × width block of small squares.
   const icon: Phaser.GameObjects.GameObject[] = scene.textures.exists(key)
     ? [
         scene.add
           .image(right, midY, key)
           .setOrigin(1, 0.5)
-          .setDisplaySize(sizes.pickerShipHeight * length, sizes.pickerShipHeight)
+          .setDisplaySize(unit * length, unit * thick)
           .setAlpha(fadedAlpha),
       ]
-    : Array.from({ length }, (_, i) => {
+    : Array.from({ length: length * thick }, (_, i) => {
         const step = sizes.pickerSquareSize + sizes.pickerSquareGap;
+        const along = Math.floor(i / thick);
+        const across = i % thick;
         const left = right - length * step + sizes.pickerSquareGap;
+        const top = midY - (thick * step - sizes.pickerSquareGap) / 2;
         return scene.add
-          .rectangle(left + i * step, midY, sizes.pickerSquareSize, sizes.pickerSquareSize, colors.ship)
-          .setOrigin(0, 0.5)
+          .rectangle(left + along * step, top + across * step, sizes.pickerSquareSize, sizes.pickerSquareSize, colors.ship)
+          .setOrigin(0, 0)
           .setAlpha(fadedAlpha);
       });
 

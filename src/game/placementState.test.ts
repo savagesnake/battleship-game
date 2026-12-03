@@ -53,22 +53,27 @@ describe('previewAt', () => {
   it('is valid on an empty spot', () => {
     const preview = previewAt(initialPlacement(), { row: 2, col: 2 });
     expect(preview?.valid).toBe(true);
-    expect(preview?.cells).toHaveLength(5);
+    expect(preview?.cells).toHaveLength(10); // the 5 × 2 Carrier
   });
 
   it('is invalid and clipped past the edge', () => {
     const preview = previewAt(initialPlacement(), { row: 0, col: BOARD_SIZE - 2 });
     expect(preview?.valid).toBe(false);
+    // Only the on-board part of the 5 × 2 Carrier: 2 columns × 2 rows.
     expect(preview?.cells).toEqual([
       { row: 0, col: BOARD_SIZE - 2 },
+      { row: 1, col: BOARD_SIZE - 2 },
       { row: 0, col: BOARD_SIZE - 1 },
+      { row: 1, col: BOARD_SIZE - 1 },
     ]);
   });
 
   it('follows the current orientation', () => {
-    const preview = previewAt(rotate(initialPlacement()), { row: 0, col: BOARD_SIZE - 1 });
+    // Vertical: 5 rows down, 2 columns wide, so it fits starting one column in from the edge.
+    const preview = previewAt(rotate(initialPlacement()), { row: 0, col: BOARD_SIZE - 2 });
     expect(preview?.valid).toBe(true);
-    expect(preview?.cells.every((c) => c.col === BOARD_SIZE - 1)).toBe(true);
+    expect(new Set(preview?.cells.map((c) => c.col))).toEqual(new Set([BOARD_SIZE - 2, BOARD_SIZE - 1]));
+    expect(new Set(preview?.cells.map((c) => c.row))).toEqual(new Set([0, 1, 2, 3, 4]));
   });
 
   it('is invalid over another ship', () => {

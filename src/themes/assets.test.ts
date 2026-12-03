@@ -13,7 +13,7 @@ describe('themeAssets', () => {
   it('lists 5 ships and 3 tiles with source sizes from the cell size', () => {
     const list = themeAssets(THEMES.classic, 64);
     expect(list).toHaveLength(8);
-    expect(list.find((a) => a.key === 'classic:ship:Carrier')).toMatchObject({ width: 320, height: 64 });
+    expect(list.find((a) => a.key === 'classic:ship:Carrier')).toMatchObject({ width: 320, height: 128 });
     expect(list.find((a) => a.key === 'classic:ship:Destroyer')).toMatchObject({ width: 128, height: 64 });
     expect(list.find((a) => a.key === 'classic:water')).toMatchObject({ width: 64, height: 64 });
   });

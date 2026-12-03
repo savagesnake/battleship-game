@@ -39,13 +39,13 @@ export interface AssetToLoad {
   height: number;
 }
 
-/** Everything a theme needs loaded. Ships are `length` cells wide and one cell tall. */
+/** Everything a theme needs loaded. Ship art is `length` cells long and `width` cells thick (drawn bow-right). */
 export function themeAssets(theme: VisualTheme, cellPx: number): AssetToLoad[] {
-  const ships = FLEET.map(({ name, length }) => ({
+  const ships = FLEET.map(({ name, length, width }) => ({
     key: assetKey(theme.id, 'ship', name),
     path: theme.assets.ships[name],
     width: length * cellPx,
-    height: cellPx,
+    height: width * cellPx,
   }));
   const tiles = (['water', 'pegHit', 'pegMiss'] as const).map((kind) => ({
     key: assetKey(theme.id, kind),

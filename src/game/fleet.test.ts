@@ -3,11 +3,11 @@ import type { PlacedShip, ShipName } from '../schemas/ship';
 import { DEMO_VIEW } from './demoView';
 import {
   FLEET,
+  SHIP_SIZE,
   FLEET_CELL_COUNT,
   FLEET_SIZE,
   isCompleteFleet,
   missingShips,
-  SHIP_LENGTH,
   shipCells,
 } from './fleet';
 
@@ -15,21 +15,21 @@ const at = (name: ShipName, row = 0): PlacedShip => ({ name, start: { row, col: 
 const fullFleet: PlacedShip[] = DEMO_VIEW.fleet;
 
 describe('FLEET', () => {
-  it('matches SPEC §4.1 in order and length', () => {
+  it('matches SPEC §4.1 in order, length and width', () => {
     expect(FLEET).toEqual([
-      { name: 'Carrier', length: 5 },
-      { name: 'Battleship', length: 4 },
-      { name: 'Cruiser', length: 3 },
-      { name: 'Submarine', length: 3 },
-      { name: 'Destroyer', length: 2 },
+      { name: 'Carrier', length: 5, width: 2 },
+      { name: 'Battleship', length: 4, width: 1 },
+      { name: 'Cruiser', length: 3, width: 1 },
+      { name: 'Submarine', length: 3, width: 1 },
+      { name: 'Destroyer', length: 2, width: 1 },
     ]);
-    expect(SHIP_LENGTH.Carrier).toBe(5);
-    expect(SHIP_LENGTH.Destroyer).toBe(2);
+    expect(SHIP_SIZE.Carrier).toEqual({ length: 5, width: 2 });
+    expect(SHIP_SIZE.Destroyer).toEqual({ length: 2, width: 1 });
   });
 
-  it('has 5 ships covering 17 cells', () => {
+  it('has 5 ships covering 22 cells (the Carrier is 5 × 2)', () => {
     expect(FLEET_SIZE).toBe(5);
-    expect(FLEET_CELL_COUNT).toBe(17);
+    expect(FLEET_CELL_COUNT).toBe(22);
   });
 });
 
@@ -49,10 +49,22 @@ describe('shipCells', () => {
     ]);
   });
 
-  it('returns one cell per unit of length', () => {
-    for (const { name, length } of FLEET) {
-      expect(shipCells({ name, start: { row: 0, col: 0 }, orientation: 'vertical' })).toHaveLength(length);
+  it('returns length × width cells for every ship', () => {
+    for (const { name, length, width } of FLEET) {
+      expect(shipCells({ name, start: { row: 0, col: 0 }, orientation: 'vertical' })).toHaveLength(length * width);
     }
+  });
+
+  it('lays a horizontal Carrier out as 5 columns × 2 rows from its top-left cell', () => {
+    const cells = shipCells({ name: 'Carrier', start: { row: 3, col: 4 }, orientation: 'horizontal' });
+    expect(new Set(cells.map((c) => c.row))).toEqual(new Set([3, 4]));
+    expect(new Set(cells.map((c) => c.col))).toEqual(new Set([4, 5, 6, 7, 8]));
+  });
+
+  it('lays a vertical Carrier out as 5 rows × 2 columns from its top-left cell', () => {
+    const cells = shipCells({ name: 'Carrier', start: { row: 3, col: 4 }, orientation: 'vertical' });
+    expect(new Set(cells.map((c) => c.row))).toEqual(new Set([3, 4, 5, 6, 7]));
+    expect(new Set(cells.map((c) => c.col))).toEqual(new Set([4, 5]));
   });
 });
 
