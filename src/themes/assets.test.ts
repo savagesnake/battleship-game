@@ -17,8 +17,15 @@ describe('themeAssets', () => {
     expect(list.filter((a) => a.key.startsWith('classic:shipSunk:'))).toHaveLength(5);
   });
 
-  it('lists no sunk art for themes without it (Pirate keeps the tint)', () => {
+  it('lists Pirate\'s 5 ships, 5 sunk ships and 3 tiles', () => {
     const list = themeAssets(THEMES.pirate, 64);
+    expect(list).toHaveLength(13);
+    expect(list.filter((a) => a.key.startsWith('pirate:shipSunk:'))).toHaveLength(5);
+  });
+
+  it('lists no sunk art for a theme without it (ships are tinted instead)', () => {
+    const { shipsSunk: _omitted, ...assets } = THEMES.pirate.assets;
+    const list = themeAssets({ ...THEMES.pirate, assets }, 64);
     expect(list).toHaveLength(8);
     expect(list.some((a) => a.key.includes(':shipSunk:'))).toBe(false);
   });

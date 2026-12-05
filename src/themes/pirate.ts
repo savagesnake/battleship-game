@@ -102,12 +102,21 @@ export const pirateTheme = {
   },
   assets: {
     ships: {
-      Carrier: 'themes/pirate/ships/galleon.svg',
-      Battleship: 'themes/pirate/ships/frigate.svg',
-      Cruiser: 'themes/pirate/ships/brigantine.svg',
-      Submarine: 'themes/pirate/ships/schooner.svg',
-      Destroyer: 'themes/pirate/ships/sloop.svg',
+      Carrier: 'themes/pirate/ships/galleon.png',
+      Battleship: 'themes/pirate/ships/frigate.png',
+      Cruiser: 'themes/pirate/ships/brigantine.png',
+      Submarine: 'themes/pirate/ships/schooner.png',
+      Destroyer: 'themes/pirate/ships/sloop.png',
     },
+    shipsSunk: {
+      Carrier: 'themes/pirate/ships/galleon-sunk.png',
+      Battleship: 'themes/pirate/ships/frigate-sunk.png',
+      Cruiser: 'themes/pirate/ships/brigantine-sunk.png',
+      Submarine: 'themes/pirate/ships/schooner-sunk.png',
+      Destroyer: 'themes/pirate/ships/sloop-sunk.png',
+    },
+    // The pirate hulls are chunkier than their cells: draw them full length, overhanging a little sideways.
+    shipArtFit: 'fillLength',
     water: 'themes/pirate/water.svg',
     pegHit: 'themes/pirate/peg-hit.svg',
     pegMiss: 'themes/pirate/peg-miss.svg',

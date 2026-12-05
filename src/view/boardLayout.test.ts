@@ -225,4 +225,21 @@ describe('fitShipArt', () => {
   it('enlarges small art up to the slot', () => {
     expect(fitShipArt(10, 2, 100, 50)).toEqual({ width: 100, height: 20 });
   });
+
+  it('fillLength spans the slot length and may be thicker than the slot', () => {
+    // A chunky 4-cell hull (480 × 170) in a 124 × 28 slot: full length, overhanging sideways.
+    const size = fitShipArt(480, 170, 124, 28, 'fillLength');
+    expect(size.width).toBeCloseTo(124);
+    expect(size.height).toBeGreaterThan(28);
+    expect(size.width / size.height).toBeCloseTo(480 / 170);
+  });
+
+  it('fillLength matches contain for long, thin art', () => {
+    expect(fitShipArt(192, 33, 88, 24, 'fillLength')).toEqual(fitShipArt(192, 33, 88, 24));
+  });
+
+  it('defaults to contain', () => {
+    expect(fitShipArt(480, 170, 124, 28)).toEqual(fitShipArt(480, 170, 124, 28, 'contain'));
+    expect(fitShipArt(480, 170, 124, 28).height).toBeCloseTo(28);
+  });
 });

@@ -1,12 +1,12 @@
 # Theme art brief
 
-Each theme has its own folder: `public/themes/<theme>/` (currently `classic`). The files here are
+Each theme has its own folder: `public/themes/<theme>/` (`classic`, `pirate`). The files here are
 **placeholders**: replace them with your own art using the **same file names**, and the game
 picks them up with no code changes. If you switch formats (e.g. `.svg` → `.png`), update the one
 path in `src/themes/<theme>.ts`.
 
 File names below are the Classic theme's. Other themes name their ship files after their own ships
-(e.g. Pirate: `galleon.svg`, `frigate.svg`, …); the sizes are the same.
+(e.g. Pirate: `galleon.png`, `frigate.png`, …); the sizes are the same.
 
 | File | Size (px) | Notes |
 |---|---|---|
@@ -38,6 +38,16 @@ File names below are the Classic theme's. Other themes name their ship files aft
 | Cruiser | 67, 823, 687 × 119 | 846, 806, 691 × 146 |
 | Destroyer | 94, 1138, 599 × 86 | 868, 1126, 634 × 110 |
 | Submarine | 70, 1422, 631 × 116 | 809, 1416, 707 × 128 |
+
+**Pirate ships** are cut from `design/pirate-ships.png` (intact left, damaged right). That sheet has an opaque white background, so it was removed first by flood-filling the white from the sheet edges (white sails inside the hull outline stay), with a feathered edge; then each ship was cropped and resized to length × 64 px wide with `sips`. Pirate hulls are chunkier than their cells, so `pirate.ts` sets `shipArtFit: 'fillLength'`: ships are drawn the full length of their cells and overhang a little sideways.
+
+| Ship | Intact | Damaged |
+|---|---|---|
+| Galleon | 11, 12, 517 × 200 | 555, 13, 522 × 198 |
+| Frigate | 14, 276, 483 × 174 | 557, 280, 496 × 170 |
+| Brigantine | 37, 521, 451 × 176 | 562, 525, 464 × 171 |
+| Schooner | 51, 759, 399 × 161 | 577, 764, 402 × 150 |
+| Sloop | 84, 981, 341 × 155 | 606, 990, 328 × 140 |
 
 To replace one, export it transparent and bow-right, and save it under the same file name.
 - SVG or PNG both work. **SVG files must set `width` and `height` attributes** on the `<svg>` element

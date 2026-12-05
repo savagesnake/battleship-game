@@ -18,7 +18,7 @@ export function drawShip(
   revealed = false,
 ): Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle {
   const inset = tokens.sizes.shipInset;
-  const { colors, id } = activeTheme();
+  const { colors, id, assets } = activeTheme();
   // Span along the ship and across it (the Carrier is 2 cells wide, SPEC §4.1).
   const along = SHIP_SIZE[ship.name].length * grid.cellSize;
   const across = SHIP_SIZE[ship.name].width * grid.cellSize;
@@ -34,9 +34,9 @@ export function drawShip(
   const useSunkArt = sunk && scene.textures.exists(sunkKey);
   const key = useSunkArt ? sunkKey : assetKey(id, 'ship', ship.name);
   if (scene.textures.exists(key)) {
-    // Art is drawn horizontal (bow right). Keep its proportions within the ship's cells, then rotate.
+    // Art is drawn horizontal (bow right). Keep its proportions, sized by the theme's fit, then rotate.
     const image = scene.add.image(centreX, centreY, key);
-    const size = fitShipArt(image.width, image.height, length, thickness);
+    const size = fitShipArt(image.width, image.height, length, thickness, assets.shipArtFit);
     image.setDisplaySize(size.width, size.height);
     if (!horizontal) image.setAngle(90);
     if (sunk && !useSunkArt) image.setTint(colors.shipSunk);
