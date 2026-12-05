@@ -39,15 +39,15 @@ File names below are the Classic theme's. Other themes name their ship files aft
 | Destroyer | 94, 1138, 599 × 86 | 868, 1126, 634 × 110 |
 | Submarine | 70, 1422, 631 × 116 | 809, 1416, 707 × 128 |
 
-**Pirate ships** are cut from `design/pirate-ships.png` (intact left, damaged right). That sheet has an opaque white background, so it was removed first by flood-filling the white from the sheet edges (white sails inside the hull outline stay), with a feathered edge; then each ship was cropped and resized to length × 64 px wide with `sips`. Pirate hulls are chunkier than their cells, so `pirate.ts` sets `shipArtFit: 'fillLength'`: ships are drawn the full length of their cells and overhang a little sideways.
+**Pirate ships** are PNG cut-outs from the transparent `design/pirate-ships.png` (1984 × 2128; intact left, damaged right), cropped to each ship's alpha bounds and resized to length × 64 px wide with macOS `sips`. Pirate hulls are chunkier than their cells, so `pirate.ts` sets `shipArtFit: 'fillLength'`: ships are drawn the full length of their cells and overhang a little sideways.
 
 | Ship | Intact | Damaged |
 |---|---|---|
-| Galleon | 11, 12, 517 × 200 | 555, 13, 522 × 198 |
-| Frigate | 14, 276, 483 × 174 | 557, 280, 496 × 170 |
-| Brigantine | 37, 521, 451 × 176 | 562, 525, 464 × 171 |
-| Schooner | 51, 759, 399 × 161 | 577, 764, 402 × 150 |
-| Sloop | 84, 981, 341 × 155 | 606, 990, 328 × 140 |
+| Galleon | 18, 23, 925 × 358 | 992, 26, 936 × 352 |
+| Frigate | 28, 494, 861 × 311 | 1000, 503, 883 × 303 |
+| Brigantine | 70, 934, 802 × 313 | 1008, 939, 826 × 310 |
+| Schooner | 88, 1359, 720 × 287 | 1032, 1367, 720 × 271 |
+| Sloop | 152, 1757, 608 × 278 | 1085, 1772, 586 × 250 |
 
 To replace one, export it transparent and bow-right, and save it under the same file name.
 - SVG or PNG both work. **SVG files must set `width` and `height` attributes** on the `<svg>` element
