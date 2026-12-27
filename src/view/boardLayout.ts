@@ -3,37 +3,25 @@ import type { Coord } from '../schemas/coord';
 import { tokens as sharedTokens } from '../theme';
 import type { ShipArtFit } from '../themes/types';
 
-/** The subset of shared tokens layout depends on, so tests can try other sizes. */
+type Numbers<T> = { [K in keyof T]: number };
+
+/** The shared tokens layout depends on, loosened to plain numbers so tests can try other sizes. */
 export interface LayoutTokens {
-  sizes: {
-    cellSize: number;
-    labelGutter: number;
-    pickerRowHeight: number;
-    smallButtonWidth: number;
-    smallButtonHeight: number;
-    buttonHeight: number;
-    buttonWidth: number;
-    discRadius: number;
-    pickerShipHeight: number;
-    tinyButtonWidth: number;
-    tinyButtonHeight: number;
-  };
-  spacing: {
-    margin: number;
-    gridGap: number;
-    sectionTitleHeight: number;
-    statusHeight: number;
-    statusLineHeight: number;
-    sectionGap: number;
-    buttonGap: number;
-    titleGap: number;
-    titleAreaHeight: number;
-    logoMargin: number;
-    panelPadding: number;
-    logoPanelGap: number;
-    discGap: number;
-    previewGap: number;
-  };
+  sizes: Numbers<typeof sharedTokens.sizes>;
+  spacing: Numbers<typeof sharedTokens.spacing>;
+}
+
+/** `wide` puts the boards side by side; `tall` stacks them (SPEC §3). */
+export type ScreenShape = 'wide' | 'tall';
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface Rect extends Point {
+  width: number;
+  height: number;
 }
 
 export interface GridLayout {
@@ -45,79 +33,109 @@ export interface GridLayout {
   titleY: number;
 }
 
+/** Top bar shared by Placement and Battle: two text lines, a button on the right and (wide only) the logo. */
+export interface HudLayout extends Rect {
+  /** `align` is the text origin: 0.5 centred, 0 left-aligned. */
+  text: { x: number; align: 0 | 0.5; width: number };
+  lines: readonly [number, number];
+  button: Point;
+  logo: Rect | null;
+}
+
 export interface Layout {
+  shape: ScreenShape;
   width: number;
   height: number;
   gridPixels: number;
   labelGutter: number;
+  hud: HudLayout;
   target: GridLayout;
   ocean: GridLayout;
-  /** Status area under the ocean grid; `lines` are the vertical centres of its two text lines. */
-  status: { x: number; y: number; width: number; height: number; lines: readonly [number, number] };
-  /**
-   * Centre of the small button right-aligned on the top grid's title line: Surrender in Battle (SPEC §5.4),
-   * Main menu in Placement (SPEC §4.3).
-   */
-  titleButton: { x: number; y: number };
+  /** Fleet status strips. On tall screens only the enemy's is shown; the player's own ships are in view anyway. */
+  targetRoster: Rect;
+  oceanRoster: Rect | null;
 }
 
-/**
- * Stacked layout (SPEC §3): target grid on top, ocean grid below, status bar at the bottom.
- * Each grid block = section title, column labels, then the grid; row labels sit in a left gutter.
- * Everything derives from theme tokens, so changing cellSize reflows the whole screen (SPEC §8).
- */
-export function computeLayout(tokens: LayoutTokens = sharedTokens): Layout {
-  const { cellSize, labelGutter } = tokens.sizes;
-  const { margin, gridGap, sectionTitleHeight, statusHeight, statusLineHeight } = tokens.spacing;
+/** Everything derives from tokens, so changing a cell size reflows the whole screen (SPEC §8). */
+export function computeLayout(shape: ScreenShape, tokens: LayoutTokens = sharedTokens): Layout {
+  const { sizes, spacing } = tokens;
+  const wide = shape === 'wide';
+  const cellSize = wide ? sizes.cellSize : sizes.cellSizeTall;
+  const margin = wide ? spacing.margin : spacing.marginTall;
+  const hudHeight = wide ? spacing.hudHeight : spacing.hudHeightTall;
+  const rosterHeight = wide ? sizes.rosterHeight : sizes.rosterHeightTall;
   const gridPixels = BOARD_SIZE * cellSize;
-  const originX = margin + labelGutter;
-  const headerHeight = sectionTitleHeight + labelGutter;
+  const blockWidth = sizes.labelGutter + gridPixels;
+  const headerHeight = spacing.sectionTitleHeight + sizes.labelGutter;
 
-  const gridAt = (blockTop: number): GridLayout => ({
-    originX,
+  const gridAt = (blockLeft: number, blockTop: number): GridLayout => ({
+    originX: blockLeft + sizes.labelGutter,
     originY: blockTop + headerHeight,
     cellSize,
     titleY: blockTop,
   });
+  const rosterUnder = (grid: GridLayout): Rect => ({
+    x: grid.originX,
+    y: grid.originY + gridPixels + spacing.sectionGap / 2,
+    width: gridPixels,
+    height: rosterHeight,
+  });
 
-  const target = gridAt(margin);
-  const ocean = gridAt(target.originY + gridPixels + gridGap);
-  const statusY = ocean.originY + gridPixels;
-  const firstLineY = statusY + (statusHeight - statusLineHeight * 2) / 2 + statusLineHeight / 2;
+  const boardsTop = margin + hudHeight + spacing.sectionGap;
+  const width = wide ? margin * 2 + blockWidth * 2 + spacing.gridGap : margin * 2 + blockWidth;
+
+  // Wide: own fleet on the left, firing right at the enemy. Tall: target on top, own fleet below.
+  const target = gridAt(wide ? margin + blockWidth + spacing.gridGap : margin, boardsTop);
+  const targetRoster = rosterUnder(target);
+  const ocean = wide ? gridAt(margin, boardsTop) : gridAt(margin, targetRoster.y + rosterHeight + spacing.gridGapTall);
+  const oceanRoster = wide ? rosterUnder(ocean) : null;
+  const contentBottom = oceanRoster ? oceanRoster.y + oceanRoster.height : ocean.originY + gridPixels;
+
+  const hudInner = { x: margin, y: margin, width: width - margin * 2, height: hudHeight };
+  const logoWidth = hudHeight * 2;
+  const hud: HudLayout = {
+    ...hudInner,
+    text: wide
+      ? { x: width / 2, align: 0.5, width: hudInner.width - (logoWidth + spacing.margin) * 2 }
+      : { x: margin, align: 0, width: hudInner.width - sizes.smallButtonWidth - spacing.buttonGap },
+    lines: [margin + hudHeight * 0.34, margin + hudHeight * 0.8],
+    button: { x: width - margin - sizes.smallButtonWidth / 2, y: margin + hudHeight / 2 },
+    logo: wide ? { x: margin, y: margin, width: logoWidth, height: hudHeight } : null,
+  };
 
   return {
-    width: originX + gridPixels + margin,
-    height: statusY + statusHeight + margin,
+    shape,
+    width,
+    height: contentBottom + margin,
     gridPixels,
-    labelGutter,
+    labelGutter: sizes.labelGutter,
+    hud,
     target,
     ocean,
-    status: {
-      x: originX,
-      y: statusY,
-      width: gridPixels,
-      height: statusHeight,
-      lines: [firstLineY, firstLineY + statusLineHeight] as const,
-    },
-    titleButton: {
-      x: originX + gridPixels - tokens.sizes.tinyButtonWidth / 2,
-      y: target.titleY + sectionTitleHeight / 2,
-    },
+    targetRoster,
+    oceanRoster,
   };
 }
 
-export const layout = computeLayout();
+/** The shape that lets the boards be drawn larger in a window of this size. */
+export function shapeFor(windowWidth: number, windowHeight: number, tokens: LayoutTokens = sharedTokens): ScreenShape {
+  const cellOnScreen = (shape: ScreenShape) => {
+    const { width, height, target } = computeLayout(shape, tokens);
+    return Math.min(windowWidth / width, windowHeight / height) * target.cellSize;
+  };
+  return cellOnScreen('wide') >= cellOnScreen('tall') ? 'wide' : 'tall';
+}
 
-export function cellTopLeft(grid: GridLayout, coord: Coord): { x: number; y: number } {
+export function cellTopLeft(grid: GridLayout, coord: Coord): Point {
   return { x: grid.originX + coord.col * grid.cellSize, y: grid.originY + coord.row * grid.cellSize };
 }
 
-export function cellCenter(grid: GridLayout, coord: Coord): { x: number; y: number } {
+export function cellCenter(grid: GridLayout, coord: Coord): Point {
   const { x, y } = cellTopLeft(grid, coord);
   return { x: x + grid.cellSize / 2, y: y + grid.cellSize / 2 };
 }
 
-/** Which cell a canvas point falls in, or null if it's outside the grid. */
+/** Which cell a point falls in, or null if it's outside the grid. */
 export function cellAt(grid: GridLayout, x: number, y: number): Coord | null {
   const col = Math.floor((x - grid.originX) / grid.cellSize);
   const row = Math.floor((y - grid.originY) / grid.cellSize);
@@ -125,139 +143,167 @@ export function cellAt(grid: GridLayout, x: number, y: number): Coord | null {
   return { row, col };
 }
 
-export interface Rect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
 export interface PlacementLayout {
   grid: GridLayout;
-  /** Main menu button on the title line (same spot as Surrender in Battle). */
-  titleButton: Point;
   /** One row per fleet ship, top to bottom. */
   pickerRows: Rect[];
-  /** Centres of the 2×2 buttons: Rotate, Randomize, Reset, Ready. */
-  buttons: { rotate: Point; randomize: Point; reset: Point; ready: Point };
-  hint: Point;
+  /** Buttons, by centre and size: three small ones in a row, then Ready across the full width. */
+  buttons: Record<'rotate' | 'randomize' | 'reset' | 'ready', Rect>;
 }
 
-export interface Point {
-  x: number;
-  y: number;
-}
+/** Placement (SPEC §4.3): the grid with the ship list and buttons beside it (wide) or below it (tall). */
+export function computePlacementLayout(
+  shape: ScreenShape,
+  tokens: LayoutTokens = sharedTokens,
+  shipCount = 5,
+): PlacementLayout {
+  const base = computeLayout(shape, tokens);
+  const { sizes, spacing } = tokens;
+  const wide = shape === 'wide';
+  const grid = wide ? base.ocean : base.target;
+  const rowHeight = wide ? sizes.pickerRowHeight : sizes.pickerRowHeightTall;
 
-/**
- * Placement screen (SPEC §4.3): the player's grid in the top slot, then the ship picker,
- * a 2×2 block of buttons and a hint line. Uses the same canvas as Battle.
- */
-export function computePlacementLayout(tokens: LayoutTokens = sharedTokens, shipCount = 5): PlacementLayout {
-  const base = computeLayout(tokens);
-  const { pickerRowHeight, smallButtonWidth, smallButtonHeight } = tokens.sizes;
-  const { sectionGap, buttonGap } = tokens.spacing;
-  const left = base.target.originX;
-  const width = base.gridPixels;
+  const left = wide ? grid.originX + base.gridPixels + spacing.gridGap : grid.originX;
+  const right = base.hud.x + base.hud.width;
+  const top = wide ? grid.originY : grid.originY + base.gridPixels + spacing.sectionGap;
+  const width = right - left;
 
-  const pickerTop = base.target.originY + base.gridPixels + sectionGap;
   const pickerRows = Array.from({ length: shipCount }, (_, i) => ({
     x: left,
-    y: pickerTop + i * pickerRowHeight,
+    y: top + i * (rowHeight + sizes.pickerRowGap),
     width,
-    height: pickerRowHeight,
+    height: rowHeight,
   }));
 
-  const buttonsTop = pickerTop + shipCount * pickerRowHeight + sectionGap;
-  const centre = left + width / 2;
-  const colX = [centre - (smallButtonWidth + buttonGap) / 2, centre + (smallButtonWidth + buttonGap) / 2] as const;
-  const rowY = [
-    buttonsTop + smallButtonHeight / 2,
-    buttonsTop + smallButtonHeight * 1.5 + buttonGap,
-  ] as const;
+  const listBottom = top + shipCount * (rowHeight + sizes.pickerRowGap) - sizes.pickerRowGap;
+  const smallTop = listBottom + spacing.sectionGap;
+  const smallWidth = (width - spacing.buttonGap * 2) / 3;
+  const smallAt = (i: number): Rect => ({
+    x: left + smallWidth / 2 + i * (smallWidth + spacing.buttonGap),
+    y: smallTop + sizes.mediumButtonHeight / 2,
+    width: smallWidth,
+    height: sizes.mediumButtonHeight,
+  });
+  const readyTop = smallTop + sizes.mediumButtonHeight + spacing.buttonGap;
 
   return {
-    grid: base.target,
-    titleButton: base.titleButton,
+    grid,
     pickerRows,
     buttons: {
-      rotate: { x: colX[0], y: rowY[0] },
-      randomize: { x: colX[1], y: rowY[0] },
-      reset: { x: colX[0], y: rowY[1] },
-      ready: { x: colX[1], y: rowY[1] },
+      rotate: smallAt(0),
+      randomize: smallAt(1),
+      reset: smallAt(2),
+      ready: { x: left + width / 2, y: readyTop + sizes.buttonHeight / 2, width, height: sizes.buttonHeight },
     },
-    hint: { x: centre, y: buttonsTop + smallButtonHeight * 2 + buttonGap + sectionGap },
   };
 }
-
-export const placementLayout = computePlacementLayout();
 
 export interface MenuLayout {
-  /** Centre of the title area. */
-  title: Point;
+  /** Column holding the whole menu. */
+  column: Rect;
   /** Box the logo is fitted into (SPEC §8); the text fallback is centred in it too. */
-  titleArea: { width: number; height: number };
-  /** Framed panel holding everything below the logo. */
-  panel: Rect;
-  /** Centres of the game-mode buttons, top to bottom. */
-  modeButtons: Point[];
-  /** Mode buttons fill the panel's inner width. */
-  modeButtonWidth: number;
-  /** Centre of the divider between the modes and the theme section. */
-  divider: Point & { width: number };
-  /** Centre of the "Theme selection" heading. */
+  logo: Rect;
+  /** Game-mode buttons, by centre and size, top to bottom. */
+  modeButtons: Rect[];
+  /** Left end of the theme heading's centre line. */
   themeLabel: Point;
-  /** Centres of the round theme discs, left to right. */
-  themeDiscs: Point[];
-  /** Centres of the theme names under each disc. */
-  themeDiscLabels: Point[];
+  /** Theme cards, left to right. */
+  themeCards: Rect[];
 }
 
-/**
- * Main menu (SPEC §7, §8): the logo, then a framed panel with the game-mode buttons, a divider,
- * the "Theme selection" heading and one round disc per theme with its name underneath.
- */
-export function computeMenuLayout(tokens: LayoutTokens = sharedTokens, modeCount = 2, themeCount = 2): MenuLayout {
-  const base = computeLayout(tokens);
-  const { buttonHeight, buttonWidth, discRadius } = tokens.sizes;
-  const { titleAreaHeight, buttonGap, sectionGap, statusLineHeight, previewGap, logoMargin, panelPadding, logoPanelGap, discGap } =
-    tokens.spacing;
-  const centre = base.width / 2;
+/** Main menu (SPEC §7): one column, on the left of wide screens so the art shows, centred on tall ones. */
+export function computeMenuLayout(
+  shape: ScreenShape,
+  tokens: LayoutTokens = sharedTokens,
+  modeCount = 2,
+  themeCount = 2,
+): MenuLayout {
+  const base = computeLayout(shape, tokens);
+  const { sizes, spacing } = tokens;
+  const width = Math.min(sizes.menuColumnWidth, base.hud.width);
+  const x = shape === 'wide' ? base.hud.x : (base.width - width) / 2;
 
-  const modesHeight = modeCount * buttonHeight + (modeCount - 1) * buttonGap;
-  const themeSectionHeight = statusLineHeight + previewGap + discRadius * 2 + previewGap + statusLineHeight;
-  const panelHeight = panelPadding + modesHeight + sectionGap + themeSectionHeight + panelPadding;
-  // As wide as the logo area, like the design; the mode buttons fill its inner width.
-  const panelWidth = Math.max(base.width - logoMargin * 2, buttonWidth + panelPadding * 2);
-  const modeButtonWidth = panelWidth - panelPadding * 2;
-  const blockHeight = titleAreaHeight + logoPanelGap + panelHeight;
-  const top = (base.height - blockHeight) / 2;
-
-  const panelTop = top + titleAreaHeight + logoPanelGap;
-  const modesTop = panelTop + panelPadding;
-  const dividerY = modesTop + modesHeight + sectionGap / 2;
-  const themeTop = modesTop + modesHeight + sectionGap;
-  const discY = themeTop + statusLineHeight + previewGap + discRadius;
-  const discLabelY = discY + discRadius + previewGap + statusLineHeight / 2;
-  const discSpan = discRadius * 2 + discGap;
-  const discX = (i: number) => centre - ((themeCount - 1) * discSpan) / 2 + i * discSpan;
+  const modesHeight = modeCount * sizes.buttonHeight + (modeCount - 1) * spacing.buttonGap;
+  const height =
+    spacing.logoHeight + spacing.margin + modesHeight + spacing.sectionGap + spacing.themeLabelHeight + sizes.themeCardHeight;
+  const y = (base.height - height) / 2;
+  const modesTop = y + spacing.logoHeight + spacing.margin;
+  const labelTop = modesTop + modesHeight + spacing.sectionGap;
+  const cardWidth = (width - spacing.buttonGap * (themeCount - 1)) / themeCount;
 
   return {
-    title: { x: centre, y: top + titleAreaHeight / 2 },
-    titleArea: { width: base.width - logoMargin * 2, height: titleAreaHeight },
-    panel: { x: centre - panelWidth / 2, y: panelTop, width: panelWidth, height: panelHeight },
+    column: { x, y, width, height },
+    logo: { x, y, width, height: spacing.logoHeight },
     modeButtons: Array.from({ length: modeCount }, (_, i) => ({
-      x: centre,
-      y: modesTop + buttonHeight / 2 + i * (buttonHeight + buttonGap),
+      x: x + width / 2,
+      y: modesTop + sizes.buttonHeight / 2 + i * (sizes.buttonHeight + spacing.buttonGap),
+      width,
+      height: sizes.buttonHeight,
     })),
-    modeButtonWidth,
-    divider: { x: centre, y: dividerY, width: modeButtonWidth },
-    themeLabel: { x: centre, y: themeTop + statusLineHeight / 2 },
-    themeDiscs: Array.from({ length: themeCount }, (_, i) => ({ x: discX(i), y: discY })),
-    themeDiscLabels: Array.from({ length: themeCount }, (_, i) => ({ x: discX(i), y: discLabelY })),
+    themeLabel: { x, y: labelTop + spacing.themeLabelHeight * 0.42 },
+    themeCards: Array.from({ length: themeCount }, (_, i) => ({
+      x: x + i * (cardWidth + spacing.buttonGap),
+      y: labelTop + spacing.themeLabelHeight,
+      width: cardWidth,
+      height: sizes.themeCardHeight,
+    })),
   };
 }
 
-export const menuLayout = computeMenuLayout();
+export interface ResultsLayout {
+  panel: Rect;
+  title: Point & { width: number };
+  /** Centre of the "You" and opponent column headings. */
+  heads: readonly [Point, Point];
+  /** One row per stat: vertical centre, plus the x of each value and of the label between them. */
+  rows: { y: number; left: number; centre: number; right: number }[];
+  buttons: readonly [Rect, Rect];
+}
+
+/** Game over (SPEC §5.3): title, then a two-column comparison and the two buttons in one panel. */
+export function computeResultsLayout(
+  shape: ScreenShape,
+  tokens: LayoutTokens = sharedTokens,
+  statCount = 3,
+): ResultsLayout {
+  const base = computeLayout(shape, tokens);
+  const { sizes, spacing } = tokens;
+  const width = Math.min(sizes.resultsWidth, base.hud.width);
+  const x = (base.width - width) / 2;
+  const titleHeight = spacing.hudHeight + spacing.margin;
+  const height =
+    spacing.panelPadding * 2 + sizes.resultsRowHeight * (statCount + 1) + spacing.sectionGap + sizes.buttonHeight;
+  const top = (base.height - titleHeight - height) / 2;
+  const panel = { x, y: top + titleHeight, width, height };
+  const centre = x + width / 2;
+  const left = x + width * 0.2;
+  const right = x + width * 0.8;
+  const headY = panel.y + spacing.panelPadding + sizes.resultsRowHeight / 2;
+  const buttonWidth = (width - spacing.panelPadding * 2 - spacing.buttonGap) / 2;
+  const buttonY = panel.y + height - spacing.panelPadding - sizes.buttonHeight / 2;
+  const buttonAt = (i: number): Rect => ({
+    x: x + spacing.panelPadding + buttonWidth / 2 + i * (buttonWidth + spacing.buttonGap),
+    y: buttonY,
+    width: buttonWidth,
+    height: sizes.buttonHeight,
+  });
+
+  return {
+    panel,
+    title: { x: centre, y: top + spacing.hudHeight / 2, width: base.hud.width },
+    heads: [
+      { x: left, y: headY },
+      { x: right, y: headY },
+    ],
+    rows: Array.from({ length: statCount }, (_, i) => ({
+      y: headY + (i + 1) * sizes.resultsRowHeight,
+      left,
+      centre,
+      right,
+    })),
+    buttons: [buttonAt(0), buttonAt(1)],
+  };
+}
 
 /**
  * Largest size that keeps an image's proportions and fits inside maxWidth × maxHeight.

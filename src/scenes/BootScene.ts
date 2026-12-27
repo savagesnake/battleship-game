@@ -2,8 +2,9 @@ import Phaser from 'phaser';
 import { tokens } from '../theme';
 import { activeTheme, THEMES } from '../themes/activeTheme';
 import { BRAND_ASSETS, themeAssets, themeUiArt, UI_FONT } from '../themes/assets';
-import { layout } from '../view/boardLayout';
-import { applyThemeBackground } from '../view/applyThemeBackground';
+import { createEffectTextures, useTrueAdditiveBlend } from '../view/effectTextures';
+import { setBackdrop } from '../view/pageBackground';
+import { fitCamera, layouts } from '../view/viewport';
 
 // Loads every theme's sprites up front (small files), so switching themes is instant.
 export class BootScene extends Phaser.Scene {
@@ -12,12 +13,14 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload(): void {
-    applyThemeBackground(this);
+    fitCamera(this);
+    setBackdrop('bright');
     const { colors } = activeTheme();
+    const { layout } = layouts();
     const { loadingBarWidth: width, loadingBarHeight: height } = tokens.sizes;
     const x = (layout.width - width) / 2;
     const y = layout.height / 2;
-    this.add.rectangle(x, y, width, height, colors.plateShadow).setOrigin(0, 0.5);
+    this.add.rectangle(x, y, width, height, colors.surfaceRaised).setOrigin(0, 0.5);
     const bar = this.add.rectangle(x, y, 0, height, colors.accent).setOrigin(0, 0.5);
     this.load.on('progress', (progress: number) => bar.setSize(width * progress, height));
 
@@ -37,6 +40,8 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
+    createEffectTextures(this);
+    useTrueAdditiveBlend(this.sys.renderer);
     // Text is drawn onto canvases, so the font must be ready before the first scene draws any.
     // If it can't load, the theme's fallback fonts take over.
     loadUiFont()

@@ -1,48 +1,93 @@
 import { describe, expect, it } from 'vitest';
 import { BOARD_SIZE } from '../game/constants';
 import { tokens } from '../theme';
-import { cellAt, cellCenter, computeLayout, fitShipArt, fitWithin, layout, menuLayout, placementLayout, type LayoutTokens } from './boardLayout';
+import {
+  cellAt,
+  cellCenter,
+  computeLayout,
+  computeMenuLayout,
+  computePlacementLayout,
+  computeResultsLayout,
+  fitShipArt,
+  fitWithin,
+  shapeFor,
+  type LayoutTokens,
+  type Rect,
+  type ScreenShape,
+} from './boardLayout';
 
-const bottomOf = (grid: { originY: number }) => grid.originY + layout.gridPixels;
+const shapes: ScreenShape[] = ['wide', 'tall'];
+/** Buttons are positioned by their centre; turn that into a top-left box. */
+const centred = (r: Rect): Rect => ({ ...r, x: r.x - r.width / 2, y: r.y - r.height / 2 });
+const overlaps = (a: Rect, b: Rect) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-describe('computeLayout', () => {
-  it('puts the target grid above the ocean grid without overlap', () => {
-    expect(layout.target.originY).toBeLessThan(layout.ocean.originY);
-    expect(bottomOf(layout.target)).toBeLessThan(layout.ocean.titleY);
+function expectNoOverlap(boxes: Rect[]): void {
+  boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => expect(overlaps(a, b), JSON.stringify([a, b])).toBe(false)));
+}
+
+function expectInside(box: Rect, width: number, height: number): void {
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(width);
+  expect(box.y + box.height).toBeLessThanOrEqual(height);
+}
+
+describe.each(shapes)('battle layout (%s)', (shape) => {
+  const layout = computeLayout(shape);
+  const block = (grid: typeof layout.target): Rect => ({
+    x: grid.originX - layout.labelGutter,
+    y: grid.titleY,
+    width: layout.labelGutter + layout.gridPixels,
+    height: grid.originY - grid.titleY + layout.gridPixels,
+  });
+  const boxes = [
+    layout.hud,
+    block(layout.target),
+    block(layout.ocean),
+    layout.targetRoster,
+    ...(layout.oceanRoster ? [layout.oceanRoster] : []),
+  ];
+
+  it('fits everything on screen without overlaps', () => {
+    boxes.forEach((box) => expectInside(box, layout.width, layout.height));
+    expectNoOverlap(boxes);
   });
 
-  it('leaves room for labels and titles above each grid', () => {
+  it('leaves room for titles and labels above each grid', () => {
     for (const grid of [layout.target, layout.ocean]) {
       expect(grid.originY - grid.titleY).toBe(tokens.spacing.sectionTitleHeight + tokens.sizes.labelGutter);
-      expect(grid.originX).toBeGreaterThanOrEqual(tokens.sizes.labelGutter);
     }
   });
 
-  it('fits everything inside the canvas', () => {
-    expect(layout.target.titleY).toBeGreaterThanOrEqual(0);
-    expect(layout.target.originX + layout.gridPixels).toBeLessThanOrEqual(layout.width);
-    expect(layout.status.y + layout.status.height).toBeLessThanOrEqual(layout.height);
-    expect(layout.status.y).toBeGreaterThanOrEqual(bottomOf(layout.ocean));
+  it('draws BOARD_SIZE cells per side', () => {
+    expect(layout.gridPixels).toBe(BOARD_SIZE * layout.target.cellSize);
+    expect(layout.ocean.cellSize).toBe(layout.target.cellSize);
   });
 
-  it('fits both status lines inside the status area', () => {
-    const [first, second] = layout.status.lines;
-    expect(second).toBeGreaterThan(first);
-    expect(first - tokens.spacing.statusLineHeight / 2).toBeGreaterThanOrEqual(layout.status.y);
-    expect(second + tokens.spacing.statusLineHeight / 2).toBeLessThanOrEqual(layout.status.y + layout.status.height);
+  it('keeps the button and text inside the top bar, clear of each other', () => {
+    const { hud } = layout;
+    const button = centred({ ...hud.button, width: tokens.sizes.smallButtonWidth, height: tokens.sizes.smallButtonHeight });
+    const text = { x: hud.text.x - hud.text.width * hud.text.align, y: hud.y, width: hud.text.width, height: hud.height };
+    expect(button.x + button.width).toBeLessThanOrEqual(hud.x + hud.width);
+    expectNoOverlap([button, text, ...(hud.logo ? [hud.logo] : [])]);
+    expect(hud.lines[1]).toBeGreaterThan(hud.lines[0]);
+    expect(hud.lines[1]).toBeLessThan(hud.y + hud.height);
   });
 
-  it('reflows when cellSize changes', () => {
-    const bigger: LayoutTokens = { ...tokens, sizes: { ...tokens.sizes, cellSize: tokens.sizes.cellSize * 2 } };
-    const big = computeLayout(bigger);
+  it('reflows when the cell size changes', () => {
+    const { sizes } = tokens;
+    const bigger: LayoutTokens = {
+      ...tokens,
+      sizes: { ...sizes, cellSize: sizes.cellSize * 2, cellSizeTall: sizes.cellSizeTall * 2 },
+    };
+    const big = computeLayout(shape, bigger);
     expect(big.gridPixels).toBe(layout.gridPixels * 2);
-    expect(big.width - layout.width).toBe(layout.gridPixels);
-    expect(big.ocean.originY).toBeGreaterThan(layout.ocean.originY);
+    expect(big.width).toBeGreaterThan(layout.width);
+    expect(big.height).toBeGreaterThan(layout.height);
   });
-});
 
-describe('cellCenter / cellAt', () => {
-  it('round-trips every cell on both grids', () => {
+  it('round-trips every cell on both grids and returns null outside', () => {
     for (const grid of [layout.target, layout.ocean]) {
       for (let row = 0; row < BOARD_SIZE; row++) {
         for (let col = 0; col < BOARD_SIZE; col++) {
@@ -50,119 +95,86 @@ describe('cellCenter / cellAt', () => {
           expect(cellAt(grid, x, y)).toEqual({ row, col });
         }
       }
+      expect(cellAt(grid, grid.originX - 1, grid.originY + 1)).toBeNull();
+      expect(cellAt(grid, grid.originX + 1, grid.originY - 1)).toBeNull();
+      expect(cellAt(grid, grid.originX + layout.gridPixels, grid.originY + 1)).toBeNull();
+      expect(cellAt(grid, grid.originX + 1, grid.originY + layout.gridPixels)).toBeNull();
+    }
+  });
+});
+
+describe('screen shape (SPEC §3)', () => {
+  it('puts the boards side by side when wide and stacked, target on top, when tall', () => {
+    const wide = computeLayout('wide');
+    expect(wide.ocean.originY).toBe(wide.target.originY);
+    expect(wide.ocean.originX).toBeLessThan(wide.target.originX);
+    const tall = computeLayout('tall');
+    expect(tall.ocean.originX).toBe(tall.target.originX);
+    expect(tall.target.originY).toBeLessThan(tall.ocean.originY);
+  });
+
+  it.each([
+    [1440, 900, 'wide'],
+    [1920, 950, 'wide'],
+    [1024, 768, 'wide'],
+    [390, 844, 'tall'],
+    [768, 1024, 'tall'],
+  ] as const)('%i × %i is %s', (width, height, shape) => {
+    expect(shapeFor(width, height)).toBe(shape);
+  });
+});
+
+describe.each(shapes)('placement layout (%s)', (shape) => {
+  const base = computeLayout(shape);
+  const p = computePlacementLayout(shape);
+  const buttons = Object.values(p.buttons).map(centred);
+
+  it('fits the grid, ship rows and buttons without overlaps', () => {
+    const grid = { x: p.grid.originX, y: p.grid.originY, width: base.gridPixels, height: base.gridPixels };
+    const boxes = [base.hud, grid, ...p.pickerRows, ...buttons];
+    boxes.forEach((box) => expectInside(box, base.width, base.height));
+    expectNoOverlap(boxes);
+  });
+
+  it('has one row per ship', () => {
+    expect(p.pickerRows).toHaveLength(5);
+  });
+});
+
+describe.each(shapes)('menu layout (%s)', (shape) => {
+  const base = computeLayout(shape);
+  const m = computeMenuLayout(shape);
+
+  it('stacks logo, modes and theme cards inside the column', () => {
+    const boxes = [m.logo, ...m.modeButtons.map(centred), ...m.themeCards];
+    expectInside(m.column, base.width, base.height);
+    expectNoOverlap(boxes);
+    for (const box of boxes) {
+      expect(box.x).toBeGreaterThanOrEqual(m.column.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(m.column.x + m.column.width);
+      expect(box.y + box.height).toBeLessThanOrEqual(m.column.y + m.column.height);
     }
   });
 
-  it('returns null outside the grid', () => {
-    const g = layout.target;
-    expect(cellAt(g, g.originX - 1, g.originY + 1)).toBeNull();
-    expect(cellAt(g, g.originX + 1, g.originY - 1)).toBeNull();
-    expect(cellAt(g, g.originX + layout.gridPixels, g.originY + 1)).toBeNull();
-    expect(cellAt(g, g.originX + 1, g.originY + layout.gridPixels)).toBeNull();
+  it('puts the theme heading between the modes and the cards', () => {
+    const lastMode = m.modeButtons.map(centred).at(-1);
+    expect(m.themeLabel.y).toBeGreaterThan((lastMode?.y ?? Infinity) + (lastMode?.height ?? 0));
+    expect(m.themeLabel.y).toBeLessThan(m.themeCards[0]?.y ?? 0);
   });
 });
 
-describe('computePlacementLayout', () => {
-  const p = placementLayout;
-  const { smallButtonWidth: bw, smallButtonHeight: bh } = tokens.sizes;
+describe.each(shapes)('results layout (%s)', (shape) => {
+  const base = computeLayout(shape);
+  const r = computeResultsLayout(shape);
 
-  it('stacks grid, picker, buttons and hint without overlap', () => {
-    const gridBottom = p.grid.originY + layout.gridPixels;
-    const firstRow = p.pickerRows[0];
-    const lastRow = p.pickerRows[p.pickerRows.length - 1];
-    expect(firstRow && lastRow).toBeTruthy();
-    if (!firstRow || !lastRow) return;
-    expect(firstRow.y).toBeGreaterThan(gridBottom);
-    expect(p.buttons.rotate.y - bh / 2).toBeGreaterThan(lastRow.y + lastRow.height);
-    expect(p.hint.y).toBeGreaterThan(p.buttons.ready.y + bh / 2);
-  });
-
-  it('has one picker row per ship, stacked', () => {
-    expect(p.pickerRows).toHaveLength(5);
-    p.pickerRows.slice(1).forEach((row, i) => {
-      const prev = p.pickerRows[i];
-      if (prev) expect(row.y).toBe(prev.y + prev.height);
-    });
-  });
-
-  it('keeps the buttons side by side without touching and inside the grid width', () => {
-    expect(p.buttons.randomize.x - p.buttons.rotate.x).toBeGreaterThan(bw);
-    expect(p.buttons.rotate.x - bw / 2).toBeGreaterThanOrEqual(p.grid.originX);
-    expect(p.buttons.randomize.x + bw / 2).toBeLessThanOrEqual(p.grid.originX + layout.gridPixels);
-  });
-
-  it('fits inside the canvas', () => {
-    expect(p.hint.y).toBeLessThan(layout.height - tokens.spacing.margin);
-  });
-});
-
-describe('computeMenuLayout', () => {
-  const m = menuLayout;
-  const { buttonHeight, buttonWidth, discRadius } = tokens.sizes;
-  const inside = (y: number, half: number) => y - half >= m.panel.y && y + half <= m.panel.y + m.panel.height;
-
-  it('puts the logo above the framed panel', () => {
-    expect(m.title.y + m.titleArea.height / 2).toBeLessThanOrEqual(m.panel.y);
-  });
-
-  it('keeps every menu element inside the panel, top to bottom', () => {
-    const [firstMode, lastMode] = [m.modeButtons[0], m.modeButtons[m.modeButtons.length - 1]];
-    const [disc, discLabel] = [m.themeDiscs[0], m.themeDiscLabels[0]];
-    if (!firstMode || !lastMode || !disc || !discLabel) throw new Error('missing layout entries');
-    expect(inside(firstMode.y, buttonHeight / 2)).toBe(true);
-    expect(lastMode.y + buttonHeight / 2).toBeLessThan(m.divider.y);
-    expect(m.divider.y).toBeLessThan(m.themeLabel.y);
-    expect(m.themeLabel.y).toBeLessThan(disc.y - discRadius);
-    expect(disc.y + discRadius).toBeLessThan(discLabel.y);
-    expect(inside(discLabel.y, tokens.spacing.statusLineHeight / 2)).toBe(true);
-    expect(m.panel.width).toBeGreaterThanOrEqual(buttonWidth);
-    expect(m.modeButtonWidth).toBe(m.panel.width - tokens.spacing.panelPadding * 2);
-  });
-
-  it('places the theme discs side by side without overlapping', () => {
-    const [a, b] = m.themeDiscs;
-    if (!a || !b) throw new Error('expected two discs');
-    expect(a.y).toBe(b.y);
-    expect(b.x - a.x).toBeGreaterThan(discRadius * 2);
-    expect(a.x - discRadius).toBeGreaterThan(m.panel.x);
-    expect(b.x + discRadius).toBeLessThan(m.panel.x + m.panel.width);
-  });
-
-  it('fits inside the canvas', () => {
-    expect(m.title.y - m.titleArea.height / 2).toBeGreaterThanOrEqual(0);
-    expect(m.panel.y + m.panel.height).toBeLessThanOrEqual(layout.height);
-    expect(m.panel.x).toBeGreaterThanOrEqual(0);
-    expect(m.panel.x + m.panel.width).toBeLessThanOrEqual(layout.width);
-  });
-});
-
-describe('title-line button (Surrender / Main menu)', () => {
-  const { tinyButtonWidth: w, tinyButtonHeight: h } = tokens.sizes;
-  const s = layout.titleButton;
-
-  it('sits on the Target title line, right-aligned with the grid', () => {
-    expect(s.x + w / 2).toBe(layout.target.originX + layout.gridPixels);
-    expect(s.y - h / 2).toBeGreaterThanOrEqual(layout.target.titleY);
-  });
-
-  it('stays above the column labels and grid', () => {
-    expect(s.y + h / 2).toBeLessThanOrEqual(layout.target.originY - tokens.sizes.labelGutter);
-  });
-
-  it('leaves room on the left for the section title', () => {
-    expect(s.x - w / 2).toBeGreaterThan(layout.target.originX + layout.gridPixels / 2);
-  });
-
-  it('is in the same spot on the Placement screen', () => {
-    expect(placementLayout.titleButton).toEqual(s);
-    expect(placementLayout.grid).toEqual(layout.target);
-  });
-});
-
-describe('menu title area', () => {
-  it('uses nearly the full canvas width', () => {
-    expect(menuLayout.titleArea.width).toBe(layout.width - tokens.spacing.logoMargin * 2);
-    expect(menuLayout.titleArea.height).toBe(tokens.spacing.titleAreaHeight);
+  it('keeps the title above the panel and the rows above the buttons', () => {
+    expectInside(r.panel, base.width, base.height);
+    expect(r.title.y).toBeGreaterThan(0);
+    expect(r.title.y).toBeLessThan(r.panel.y);
+    const buttons = r.buttons.map(centred);
+    expectNoOverlap(buttons);
+    const lastRow = r.rows.at(-1);
+    expect((lastRow?.y ?? Infinity) + tokens.sizes.resultsRowHeight / 2).toBeLessThanOrEqual(buttons[0]?.y ?? 0);
   });
 });
 
@@ -176,7 +188,7 @@ describe('fitWithin', () => {
   });
 
   it('shows the real logo (881 × 478) large in the menu title area, keeping its shape', () => {
-    const { width, height } = menuLayout.titleArea;
+    const { width, height } = computeMenuLayout('wide').logo;
     const logo = fitWithin(881, 478, width, height);
     expect(logo.width / logo.height).toBeCloseTo(881 / 478);
     expect(logo.width).toBeGreaterThan(360);
@@ -189,18 +201,6 @@ describe('fitWithin', () => {
 
   it('leaves an exact fit unchanged', () => {
     expect(fitWithin(344, 160, 344, 160)).toEqual({ width: 344, height: 160 });
-  });
-});
-
-describe('board size on screen (SPEC §3, §8)', () => {
-  it('draws BOARD_SIZE cells per grid side at the theme cell size', () => {
-    expect(layout.gridPixels).toBe(BOARD_SIZE * tokens.sizes.cellSize);
-  });
-
-  it('sizes the canvas around the grid', () => {
-    const { margin } = tokens.spacing;
-    expect(layout.width).toBe(margin + tokens.sizes.labelGutter + layout.gridPixels + margin);
-    expect(layout.status.y + layout.status.height + margin).toBe(layout.height);
   });
 });
 

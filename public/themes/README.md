@@ -15,13 +15,13 @@ File names below are the Classic theme's. Other themes name their ship files aft
 | `ships/cruiser.png` (+ `-sunk`) | 192 long | 3 cells |
 | `ships/submarine.png` (+ `-sunk`) | 192 long | 3 cells |
 | `ships/destroyer.png` (+ `-sunk`) | 128 long | 2 cells |
-| `water.svg` | 64 × 64 | One grid cell; must tile seamlessly (left/right and top/bottom edges match) |
+| `water.svg` | 64 × 64 | Only shown without WebGL (the water is normally a shader coloured by the theme); must tile seamlessly |
 | `peg-hit.svg` | 64 × 64 | Hit marker, drawn over ships and water |
 | `peg-miss.svg` | 64 × 64 | Miss marker |
 
 **Rules for all art**
 
-- **64 px per grid cell.** The game draws cells at 32 px, so art at 64 px stays sharp on high-DPI screens.
+- **64 px per grid cell.** On a 2× screen a cell can cover about 80 real pixels, so larger art looks slightly sharper there.
 - **Ships are horizontal with the bow pointing right.** The game rotates them 90° for vertical placement.
 - **Size = length × 64 by width × 64.** Most ships are one cell wide (64 px tall); the Carrier is two cells wide (128 px tall).
 - **Transparent background** for ships and pegs. The water tile is opaque.

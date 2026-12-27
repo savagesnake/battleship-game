@@ -59,6 +59,29 @@ export function placeAt(
   };
 }
 
+/** The placed ship covering a cell, if any. */
+export function shipAt(state: PlacementState, coord: Coord): ShipName | null {
+  const ship = state.fleet.find((placed) =>
+    shipCells(placed).some((cell) => cell.row === coord.row && cell.col === coord.col),
+  );
+  return ship?.name ?? null;
+}
+
+/**
+ * A click on the grid (SPEC §4.3): places the selected ship, or, when no ship is waiting to be placed,
+ * picks up the ship under the pointer (keeping the way it was facing) so it can be moved.
+ */
+export function clickCell(
+  state: PlacementState,
+  coord: Coord,
+): { state: PlacementState; error: PlacementError | null } {
+  if (state.selected) return placeAt(state, coord);
+  const name = shipAt(state, coord);
+  const ship = state.fleet.find((placed) => placed.name === name);
+  if (!ship) return { state, error: null };
+  return { state: { ...selectShip(state, ship.name), orientation: ship.orientation }, error: null };
+}
+
 export function resetPlacement(): PlacementState {
   return initialPlacement();
 }

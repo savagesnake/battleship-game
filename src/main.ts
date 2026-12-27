@@ -4,21 +4,18 @@ import { BattleScene } from './scenes/BattleScene';
 import { BootScene } from './scenes/BootScene';
 import { GameOverScene } from './scenes/GameOverScene';
 import { PlacementScene } from './scenes/PlacementScene';
-import { layout } from './view/boardLayout';
-import { applyPageBackground } from './view/pageBackground';
+import { createBackdrop } from './view/pageBackground';
+import { canvasConfig, followWindow } from './view/viewport';
 
-applyPageBackground();
+createBackdrop();
 
-new Phaser.Game({
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: layout.width,
-  height: layout.height,
-  // See-through canvas: the page background image shows behind each scene's translucent panel.
+  // See-through canvas: the page background image shows behind each scene.
   transparent: true,
-  scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
-  },
+  scale: canvasConfig(),
   scene: [BootScene, MenuScene, PlacementScene, BattleScene, GameOverScene],
 });
+
+followWindow(game);
