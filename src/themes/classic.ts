@@ -111,6 +111,7 @@ export const classicTheme = {
     leave: 'Leave',
   },
   assets: {
+    background: 'themes/classic/background.jpg',
     ships: {
       Carrier: 'themes/classic/ships/carrier.png',
       Battleship: 'themes/classic/ships/dreadnought.png',

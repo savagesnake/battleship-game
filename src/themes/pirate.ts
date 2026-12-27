@@ -47,7 +47,7 @@ export const pirateTheme = {
     labelSize: '14px',
   },
   shape: { corner: 'round', radius: 10 },
-  backdropFilter: 'sepia(0.45) hue-rotate(-8deg) saturate(1.15)',
+  backdropFilter: 'none',
   text: {
     shipNames: {
       Carrier: 'Galleon',
@@ -110,6 +110,7 @@ export const pirateTheme = {
     leave: 'Leave',
   },
   assets: {
+    background: 'themes/pirate/background.jpg',
     ships: {
       Carrier: 'themes/pirate/ships/galleon.png',
       Battleship: 'themes/pirate/ships/frigate.png',

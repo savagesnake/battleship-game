@@ -7,9 +7,6 @@ import type { UiArtSlot, VisualTheme } from './types';
 export const BRAND_ASSETS = [{ key: 'brand:logo', path: 'brand/logo.png' }] as const;
 export const LOGO_KEY = BRAND_ASSETS[0].key;
 
-/** Page background behind the whole game window (SPEC §8); set with CSS, not loaded by Phaser. */
-export const BACKGROUND_PATH = 'brand/background.jpg';
-
 /** Classic's UI font (Teko, SIL Open Font License; licence text in public/fonts/OFL.txt). */
 export const UI_FONT = { family: 'Teko', path: 'fonts/Teko.ttf', weights: '300 700' } as const;
 
