@@ -10,7 +10,7 @@ A two-player guessing game. Each player secretly places a fleet of five ships on
 
 This is a rebuild of the earlier [simple-battleship](https://github.com/savagesnake/simple-battleship) experiment (a 1-D, single-ship, `prompt()`-based prototype) as a full grid-based browser game (now 14×14).
 
-**Goal for v1:** simple, correct, playable. Visuals are intentionally plain and must be easy to restyle later (see §8).
+**Goal for v1:** correct, playable and polished: a modern look, with animation that makes every shot feel like something happened (see §8.2).
 
 ## 2. Game modes
 
@@ -27,8 +27,9 @@ This is a rebuild of the earlier [simple-battleship](https://github.com/savagesn
 ## 3. Board
 
 - Each player has two 14×14 grids:
-  - **Ocean grid (lower section):** the player's own fleet, plus pegs for the opponent's shots against it.
-  - **Target grid (upper section):** tracks the player's own shots at the opponent. Enemy ships are never shown here unless sunk (see §5.3).
+  - **Ocean grid ("Your fleet"):** the player's own fleet, plus pegs for the opponent's shots against it.
+  - **Target grid:** tracks the player's own shots at the opponent. Enemy ships are never shown here unless sunk (see §5.3).
+- **Arrangement:** on wide windows the boards sit side by side, own fleet on the left and Target on the right. On tall windows (phones) they stack, Target on top. The game picks whichever draws the cells larger, and switches without losing the game when the window is resized.
 - **Rows** are labelled with letters **A–N**, top to bottom, down the left side. **Columns** are numbered **1–14**, left to right, across the top.
 - A coordinate is written row letter then column number, like `C7` (row C, column 7).
 - Internally, cells use zero-based `{ row: 0–13, col: 0–13 }`. The size is the single constant `BOARD_SIZE`.
@@ -64,11 +65,12 @@ Ship names shown to players come from the theme (§8.1). Internally the 4-cell s
 - A **Reset** button clears the board.
 - **Ready** is enabled only when all five ships are placed.
 - The computer always places its fleet randomly.
+- The preview shows the ship itself over green cells where it would go.
 - After a ship is placed, the next unplaced ship is selected automatically.
-- Selecting an already-placed ship in the list picks it back up off the board so it can be moved.
+- Selecting an already-placed ship in the list picks it back up off the board so it can be moved. Once every ship is placed, clicking a ship on the grid does the same and keeps the way it was facing.
 - On touch screens (no hover), tapping a cell places the selected ship there; an invalid tap shows why in the hint line.
 - Pressing Ready creates the computer's fleet and hands both fleets to Battle.
-- A small **Main menu** button (Pirate: "Back to port") sits on the right of the grid's title line, in the same spot as Surrender in battle. It returns to the main menu at any time before Ready. With no ships placed it leaves straight away; once any ship is placed it asks first ("Leave setup? Your ship placement will be lost." with **Stay** / **Leave**; Esc also closes it). The chosen theme is kept.
+- A small **Main menu** button (Pirate: "Back to port") sits on the right of the top bar, in the same spot as Surrender in battle. It returns to the main menu at any time before Ready. With no ships placed it leaves straight away; once any ship is placed it asks first ("Leave setup? Your ship placement will be lost." with **Stay** / **Leave**; Esc also closes it). The chosen theme is kept.
 
 ## 5. Turns and shooting
 
@@ -89,22 +91,25 @@ Ship names shown to players come from the theme (§8.1). Internally the 4-cell s
 - A ship is **sunk** when every one of its cells has a red peg. The owner announces it (shown as a message to both players).
 - When a sunk ship is drawn with the theme's damaged art (Classic and Pirate), its hit markers are left off: the burning art shows the damage. Hits on ships still afloat always keep their marker (on the Target grid it's the only sign of an unsunk hit), and misses always show.
 - The announcement is shown in a status/message area and stays visible until the next shot.
-- The status area has two lines: who fired where plus the announcement (e.g. "You fired at B7: Hit — Cruiser", "Computer fired at C5: Miss"), and below it the turn indicator ("Your turn" / "Computer is aiming…").
+- The status area is the top bar. Its large line is the turn ("Your turn" / "Computer is aiming…"); the smaller line under it is who fired where plus the announcement (e.g. "You fired at B7: Hit — Cruiser", "Computer fired at C5: Miss").
+- A shot's result is only shown once its shell lands. The player can fire again shortly after the computer's reply lands.
+- The board the next shot will land on is lit and outlined; the other is slightly shaded. Hovering an open Target cell shows a reticle and picks out its row and column; cells already shot show none.
+- Each board's title line shows hits out of shots taken against it. A fleet strip under it shows which of the five ships are still afloat; on tall windows only the enemy's strip is shown. The enemy strip uses announced sinkings only.
 
 ### 5.3 Win condition
 
 - When all five of a player's ships are sunk, the opponent wins immediately.
 - The game-over screen shows the winner and simple stats: shots taken, hits, and accuracy (`hits / shots`), echoing the original prototype's accuracy rating.
 - Options: **Play again** (same mode) or **Main menu**.
-- After the winning shot, the board stays visible for a short pause (~1.2 s) so the final announcement can be read, then the game-over screen opens. It shows stats for both players.
+- After the winning shot, the board stays visible for a short pause (~2.2 s) so the final announcement can be read, then the game-over screen opens. It shows stats for both players.
 - Once the game is over, the loser's view also shows where the winner's remaining ships were, faded on the Target grid, so the player can see what they were up against.
 
 ### 5.4 Surrender
 
-- While a game is in progress, a small **Surrender** button sits on the right of the Target grid's title line. It's hidden once the game has ended.
-- Pressing it opens a confirmation ("Surrender? This counts as a loss." with **Keep fighting** / **Surrender**). The game is paused while it's open: a pending computer shot waits. **Keep fighting** or **Esc** closes it and play continues.
+- While a game is in progress, a small **Surrender** button sits on the right of the top bar. It's hidden once the game has ended.
+- Pressing it opens a confirmation ("Surrender? This counts as a loss." with **Keep fighting** / **Surrender**). The game is paused while it's open: a pending computer shot waits (a shell already in the air still lands). **Keep fighting** or **Esc** closes it and play continues.
 - Surrender is allowed on either player's turn, including while the computer is aiming.
-- Confirming ends the game at once as a **loss**: the computer wins. The remaining enemy ships are revealed (faded) on the Target grid for ~2 s, then the game-over screen shows "You surrendered" (Pirate: "Ye struck yer colours") with the stats so far and Play again / Main menu.
+- Confirming ends the game at once as a **loss**: the computer wins. The remaining enemy ships are revealed (faded) on the Target grid for ~2.4 s, then the game-over screen shows "You surrendered" (Pirate: "Ye struck yer colours") with the stats so far and Play again / Main menu.
 
 ## 6. Computer opponent
 
@@ -119,10 +124,10 @@ Ship names shown to players come from the theme (§8.1). Internally the 4-cell s
 ## 7. Screens / flow
 
 0. **Boot** — loads every theme's art with a progress bar (§8).
-1. **Main menu** — the Ironclad Grid logo over a framed panel holding a *vs Computer* button that starts Placement, a disabled *vs Player — Coming soon* option (see §2), and the theme picker (§8.1).
+1. **Main menu** — the Ironclad Grid logo over a *vs Computer* button that starts Placement, a disabled *vs Player — Coming soon* option (see §2), and the theme picker (§8.1). On wide windows it's a column on the left, so the background art shows.
 2. **Placement** — the human places their fleet; the computer places its fleet randomly. **Main menu** goes back before the game starts (§4.3).
-3. **Battle** — target grid on top, ocean grid below, status message area, whose-turn indicator.
-4. **Game over** — winner, stats, Play again / Main menu.
+3. **Battle** — both boards (§3), fleet strips, and the top bar with whose turn it is and the last shot.
+4. **Game over** — winner, both players' stats side by side, Play again / Main menu.
 
 ## 8. Visuals and theming
 
@@ -134,14 +139,14 @@ Post-MVP, the game uses **sprite art per theme**, with flat drawn shapes as a fa
   - art files: `public/themes/<theme>/`, with the art brief in `public/themes/README.md`
   - No hard-coded colours, sizes, fonts or player-facing text in scenes or game logic.
 - **Sprites:** one image per ship, drawn horizontal with the bow pointing right and rotated 90° for vertical ships; a seamless water tile per cell; hit and miss marker images. Art is drawn at 64 px per cell of length and keeps its own proportions within the ship's cells (thin art looks slim rather than stretched). A theme may instead draw its ships the full length of their cells (`shipArtFit: fillLength`; Pirate does, as its hulls are chunkier than the cells), so the art overhangs the cells slightly sideways; the fleet list and theme discs always keep art inside its box. A theme may supply damaged art per ship, shown when that ship is sunk (Classic and Pirate do), in which case that ship's hit markers are not drawn (§5.2); ships without it are tinted with the theme's `shipSunk` colour and keep their markers.
-- **Logo:** `public/brand/logo.png` (shared by all themes; brief in `public/brand/README.md`) is shown at the top of the main menu, scaled to fit a 368 × 200 px area (nearly the full width) without stretching or enlarging. If it's missing, the theme's text title is shown in the same space.
-- **Background:** `public/brand/background.jpg` fills the whole browser window behind the game (CSS cover, centred, both themes). The game canvas is see-through, and each screen sits on a panel in the theme's background colour at ~65% opacity so the art shows faintly through while text and grids stay readable. If the image is missing, the page shows the theme's plain colour.
-- **UI style:** buttons are riveted plates (iron on Classic, wood and brass on Pirate) with a bevel, an accent glow on hover/selection, and a dimmed look when disabled; "Coming soon" is an inline red tag. The main menu sits in a framed, riveted panel under the logo, with a divider and round theme discs (each in its theme's colours, glowing when selected). Every other screen sits in the same frame (translucent over the background art); the placement ship list uses plate rows (selected row glows, placed rows dimmed); confirm dialogs are small iron panels; section titles are uppercase in Classic. Each piece has an optional art slot (`assets.ui` in the theme: plate, panel, disc, disc-selected); supplied art (blank, transparent PNG, no text) replaces the drawn version, with plates and panels drawn as nine-slices.
+- **Logo:** `public/brand/logo.png` (shared by all themes; brief in `public/brand/README.md`) heads the main menu, scaled to fit 460 × 250 without stretching or enlarging, and appears small in the top bar on wide windows. If it's missing, the menu shows the theme's text title.
+- **Background:** `public/brand/background.jpg` fills the whole browser window behind the see-through game canvas (CSS cover). It's bright on the menu and after a win, dimmed and blurred behind the boards, and shifts slightly with the pointer. A theme can tint it with a CSS filter (`backdropFilter`; Pirate warms it). If the image is missing, the page shows the theme's plain colour.
+- **UI style:** dark glass panels with thin outlines and one accent colour (ember orange on Classic, brass on Pirate) kept for the main action, the selection and the active turn. Corners follow the theme's `shape`: cut like the logo's steel plate on Classic, rounded on Pirate. Buttons lift on hover and dip when pressed; disabled ones are dimmed and ignore the pointer. Buttons and panels have an optional art slot (`assets.ui`: plate, panel); supplied art (blank, transparent PNG, no text) replaces the drawn version as a nine-slice.
 - **Font:** Classic uses **Teko** (SIL Open Font License; `public/fonts/Teko.ttf` + `OFL.txt`), uppercase for buttons and headings. Pirate keeps its serif font. If the font fails to load, the system font is used.
 - **Loading:** a Boot scene preloads every theme's art and the brand art before the menu, with a progress bar.
 - **Fallback:** if an image is missing, that piece is drawn as a flat shape (rectangle ship, flat water, circle peg) and a warning is logged; the game keeps working. Unit tests fail on missing art so it's caught before deploy.
-- Rendering goes through the view helpers (`drawGrid`, `drawWater`, `drawPeg`, `drawShip`, …), the only code that draws. Each grid's water is one tiled sprite and its lines one Graphics object, not one object per cell, so redraws stay cheap on the 14×14 board.
-- Cells are 32 px, so the game area is about 520 × 1144 px; it scales down to fit smaller windows.
+- Rendering goes through the view helpers in `src/view/`, the only code that draws. `GridView` keeps a board on screen for the whole scene and only adds or removes what changed, so animations aren't restarted by each shot.
+- The canvas fills the window at the screen's real pixel density (up to 2×) and the camera zooms the layout to fit, so text and lines stay sharp at any size. Cells are 40 layout px on wide windows and 32 on tall ones.
 - Board layout (cell size, grid offsets) is computed from the shared tokens, so changing cell size reflows the layout.
 - Game logic never imports Phaser or themes. Text it produces (announcements) uses wording passed in from the theme.
 
@@ -149,7 +154,9 @@ Colour tokens every theme defines (excerpt):
 
 | Token | Use |
 |---|---|
-| `water` | empty cell (fallback when there's no water tile) |
+| `waterDeep` / `waterMid` / `waterLight` / `foam` | animated water |
+| `water` | flat water (fallback without WebGL or a water tile) |
+| `accent` | main action, selection, active turn |
 | `gridLine` | cell borders |
 | `ship` | ship fill (fallback when there's no ship image) |
 | `shipSunk` | tint for sunk ships |
@@ -158,20 +165,20 @@ Colour tokens every theme defines (excerpt):
 
 ### 8.1 Themes
 
-The player picks a theme on the main menu: two buttons, **Classic** and **Pirate**, each with a small ship preview, the current one outlined. Picking one restyles the game straight away. Every visit starts on **Classic**; the choice isn't saved (§12). Themes change only the look and wording: rules, ship lengths and layout are identical.
+The player picks a theme on the main menu: two cards, **Classic** and **Pirate**, each showing its flagship on its own sea, the current one outlined. Picking one restyles the game straight away. Every visit starts on **Classic**; the choice isn't saved (§12). Themes change only the look and wording: rules, ship lengths and layout are identical.
 
 | | Classic | Pirate |
 |---|---|---|
 | Title | Ironclad Grid | Ironclad Grid: Pirates |
 | Look | Modern warships, navy blues | Wooden sailing ships, teal sea, parchment and wood |
-| Font | System sans-serif | Serif (Georgia) |
+| Font | Teko | Serif (Georgia) |
 | 5-cell ship | Carrier | Galleon |
 | 4-cell ship | Dreadnought | Frigate |
 | 3-cell ship | Cruiser | Brigantine |
 | 3-cell ship | Submarine | Schooner |
 | 2-cell ship | Destroyer | Sloop |
 | Miss / hit / sunk | "Miss" / "Hit — Cruiser" / "You sank my Cruiser!" | "Splash! Ye missed" / "Ye struck me Brigantine!" / "Arr, ye sank me Brigantine!" |
-| Turn line | "Your turn — fire at the Target grid" / "Computer is aiming…" | "Yer turn, Cap'n — fire on enemy waters" / "The enemy be takin’ aim…" |
+| Turn line | "Your turn" / "Computer is aiming…" | "Yer turn, Cap'n" / "The enemy be takin’ aim…" |
 | Game over | "You win!" / "The computer wins" | "Victory, Cap'n!" / "Sent to Davy Jones" |
 | Theme heading | Theme selection | Choose yer flag |
 | Surrender | "Surrender?" / "Keep fighting" / "You surrendered" | "Strike yer colours?" / "Keep fightin'" / "Ye struck yer colours" |
@@ -179,13 +186,23 @@ The player picks a theme on the main menu: two buttons, **Classic** and **Pirate
 
 All player-facing text lives in the theme (`src/themes/<theme>.ts`). Long themed lines shrink to fit rather than run off screen. Adding a theme means adding its id, a theme file and its art folder.
 
+### 8.2 Animation
+
+- **Water:** a shader draws moving swell and foam on both boards, in the theme's colours. Without WebGL the theme's water tile is used.
+- **Shots:** a reticle locks on, then a shell arcs over with a glowing trail (~420 ms). The player's shells leave one of their own ships; the computer's come from off screen, so they never hint at where its ships are.
+- **Impact:** a miss throws up a splash and ripples; a hit explodes, shakes the screen slightly and leaves a smoking marker. "Hit" or "Miss" pops up over the cell. Hits on the player's own fleet also flash that board red.
+- **Sinking:** explosions run along the hull and a banner names the ship, placed so it doesn't cover the wreck.
+- **Ships** rock gently while afloat and drop onto the water when placed.
+- **Screens** fade between each other; menu items slide in; game-over stats count up.
+- **Reduced motion:** when the player's system asks for less motion, screen shake, background movement, embers, rocking and drifting smoke are turned off.
+
 ## 9. Architecture (summary)
 
 - **`src/game/`** — pure TypeScript game logic, no Phaser: board model, placement validation, shot resolution, sunk/win detection, AI.
 - **`src/schemas/`** — Zod schemas for core data (coordinate, ship, placement, shot, game state). Used to validate state at boundaries (e.g. loading saved state, debug input).
 - **`src/scenes/`** — Phaser scenes: `Menu`, `Placement`, `Battle`, `GameOver`.
 - **`src/theme.ts`** — visual tokens (§8).
-- **`src/view/`** — the only code that draws: `drawGrid`, `drawWater`, `drawShip`, `drawPeg`, `drawButton`, `drawPlate`, `drawPanel`. `boardLayout.ts` computes all positions (grid origins, cell ↔ pixel) from theme tokens.
+- **`src/view/`** — the only code that draws. `boardLayout.ts` computes all positions (grid origins, cell ↔ pixel) for wide and tall windows from theme tokens; `viewport.ts` picks between them and sizes the canvas; `gridView.ts` draws a board; `drawOcean.ts` is the water shader; `effects.ts` holds the one-off animations.
 - **Board views** — `oceanBoard(view)` and `targetBoard(view)` in `src/game/boardCells.ts` turn a player's view into per-cell state and ship shapes; the target grid only ever includes sunk enemy ships.
 - State changes go through pure functions like `placeShip(board, ship) → board | error` and `fireShot(state, coord) → { state, result }`.
 - **Randomness is injected** as a `Random` (`() => number` in [0, 1)) from `src/game/random.ts`. Scenes pass `Math.random`; tests pass `createSeededRandom(seed)`. Game code never calls `Math.random` itself.
@@ -229,7 +246,7 @@ Anything beyond this list needs a clear reason and approval first (see CLAUDE.md
 
 ## 12. Out of scope for v1
 
-Online multiplayer (planned after v1, see §2), hot-seat / same-device two-player, accounts, sound/music, animations beyond simple feedback, custom grid sizes or fleets, "salvo" or other variant rules, mobile-specific layouts (should still be usable with a mouse/touch on a reasonably sized screen), persistence between sessions.
+Online multiplayer (planned after v1, see §2), hot-seat / same-device two-player, accounts, sound/music, custom grid sizes or fleets, "salvo" or other variant rules, mobile-specific features beyond the stacked layout (§3), persistence between sessions.
 
 ## 13. Open questions
 

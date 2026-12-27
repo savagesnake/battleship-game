@@ -11,10 +11,8 @@ describe('classicTheme', () => {
 
   it('keeps the original v1 wording', () => {
     expect(text.title).toBe('Ironclad Grid');
-    expect(text.placed('Carrier')).toBe('Carrier — placed');
-    expect(text.rotate('↔')).toBe('Rotate (↔)');
-    expect(text.statsLine('You', { shots: 42, hits: 17, accuracy: 17 / 42 }, '40%')).toBe(
-      'You — shots: 42 · hits: 17 · accuracy: 40%',
-    );
+    expect(text.miss).toBe('Miss');
+    expect(text.hit('Cruiser')).toBe('Hit — Cruiser');
+    expect(text.sunk('Cruiser')).toBe('You sank my Cruiser!');
   });
 });

@@ -1,72 +1,138 @@
 import Phaser from 'phaser';
 import { tokens } from '../theme';
 import { activeTheme } from '../themes/activeTheme';
-import { createPlate } from './drawPlate';
-import { fitText } from './fitText';
+import { uiArtKey } from '../themes/assets';
+import { drawText, setText, themeCaps } from './drawText';
+import { frameOutline } from './frameOutline';
 
 export interface ButtonOptions {
+  /** Centre. */
   x: number;
   y: number;
+  width: number;
+  height: number;
   label: string;
-  enabled: boolean;
-  /** Short tag shown after the label in the theme's "coming soon" colour, e.g. "(Coming soon)". */
+  /** `primary` is the screen's main action; there should be one at most. */
+  variant?: 'primary' | 'secondary' | undefined;
+  enabled?: boolean | undefined;
+  align?: 'centre' | 'left' | undefined;
+  /** Tag on the right-hand side, e.g. "Coming soon". */
   badge?: string | undefined;
   onClick?: (() => void) | undefined;
-  /** 'small' for the compact placement buttons, 'tiny' for title-line buttons. */
-  size?: 'normal' | 'small' | 'tiny' | undefined;
-  /** Shows the current choice with the accent glow (e.g. the active theme). */
-  selected?: boolean | undefined;
-  /** Overrides the size's width, e.g. to fill the menu panel. */
-  width?: number | undefined;
 }
 
-/**
- * Plate button (SPEC §8): riveted plate, label in the theme's strong font. Disabled buttons aren't
- * interactive at all, so they can't feel half-working.
- */
-export function drawButton(scene: Phaser.Scene, options: ButtonOptions): Phaser.GameObjects.Container {
-  const { x, y, label, enabled, badge, onClick, size = 'normal', selected = false } = options;
-  const { colors, fonts } = activeTheme();
-  const { sizes } = tokens;
-  const width = options.width ?? { normal: sizes.buttonWidth, small: sizes.smallButtonWidth, tiny: sizes.tinyButtonWidth }[size];
-  const height = { normal: sizes.buttonHeight, small: sizes.smallButtonHeight, tiny: sizes.tinyButtonHeight }[size];
-  const fontSize = size === 'tiny' ? fonts.labelSize : fonts.buttonSize;
-  const caps = (s: string) => (fonts.uppercase ? s.toUpperCase() : s);
-  const restState = !enabled ? 'disabled' : selected ? 'selected' : 'normal';
+export interface ButtonView {
+  root: Phaser.GameObjects.Container;
+  setEnabled: (enabled: boolean) => void;
+  setLabel: (label: string) => void;
+}
 
-  const plate = createPlate(scene, width, height, restState);
-  const textStyle = { fontFamily: fonts.family, fontStyle: fonts.strongWeight, fontSize };
-  const labelText = scene.add
-    .text(0, 0, caps(label), { ...textStyle, color: enabled ? colors.buttonText : colors.buttonTextDisabled })
-    .setOrigin(0.5)
-    .setShadow(0, 2, colors.textShadow, 2);
-  const children: Phaser.GameObjects.GameObject[] = [...plate.objects, labelText];
+type StopEvent = Phaser.Types.Input.EventData;
 
-  // Inline tag after the label, as in "VS. PLAYER (COMING SOON)".
+/** Keeps a click from also reaching scene-wide handlers, e.g. firing at the grid underneath. */
+export function onPress(target: Phaser.GameObjects.GameObject, action?: () => void): void {
+  target.on('pointerup', (_p: Phaser.Input.Pointer, _x: number, _y: number, event: StopEvent) => {
+    event.stopPropagation();
+    action?.();
+  });
+}
+
+/** Button (SPEC §8) that lifts on hover and dips when pressed. Disabled buttons ignore the pointer entirely. */
+export function drawButton(scene: Phaser.Scene, options: ButtonOptions): ButtonView {
+  const { x, y, width, height, variant = 'secondary', badge, align = 'centre', onClick } = options;
+  const { colors, shape, id } = activeTheme();
+  const primary = variant === 'primary';
+  const small = height < tokens.sizes.buttonHeight;
+  let enabled = options.enabled ?? true;
+
+  const box = { x: -width / 2, y: -height / 2, width, height };
+  const cut = { ...shape, radius: small ? shape.radius * 0.65 : shape.radius };
+  const points = frameOutline(box, cut);
+  const artKey = uiArtKey(id, 'plate');
+  const art = scene.textures.exists(artKey)
+    ? scene.add.nineslice(0, 0, artKey, undefined, width, height, 16, 16, 16, 16)
+    : null;
+  const glow = scene.add
+    .image(0, height * 0.2, 'fx:soft')
+    .setDisplaySize(width * 1.25, height * 2.4)
+    .setTint(colors.accent)
+    .setBlendMode(Phaser.BlendModes.ADD)
+    .setAlpha(0);
+  const face = scene.add.graphics();
+  const label = drawText(scene, 0, 0, options.label, {
+    size: small ? 'smallButtonSize' : 'buttonSize',
+    strong: true,
+    maxWidth: width - tokens.spacing.sectionGap * 2,
+  });
+
+  const paint = (hover: boolean) => {
+    const filled = primary && enabled;
+    label.setColor(!enabled ? colors.textDisabled : filled ? colors.onAccent : colors.text);
+    art?.setAlpha(enabled ? 1 : 0.45);
+    face.clear();
+    if (!art) {
+      face
+        .fillStyle(filled ? colors.accent : colors.surfaceRaised, filled ? 1 : enabled ? 0.92 : 0.5)
+        .fillPoints(points, true);
+    }
+    if (hover) face.fillStyle(0xffffff, filled ? 0.18 : 0.07).fillPoints(points, true);
+    face
+      .lineStyle(1.5, hover ? colors.accent : filled ? colors.fireHot : colors.edge, hover ? 1 : enabled ? 0.65 : 0.3)
+      .strokePoints(points, true, true);
+  };
+
+  // Hover and press scale the inner container, so they never fight a screen's entrance animation on `root`.
+  const body = scene.add.container(0, 0, [glow, ...(art ? [art] : []), face, label]);
+  const root = scene.add.container(x, y, [body]);
+  if (align === 'left') label.setOrigin(0, 0.5).setX(-width / 2 + tokens.spacing.panelPadding);
   if (badge !== undefined) {
-    const badgeText = scene.add
-      .text(0, 0, `(${caps(badge)})`, { ...textStyle, fontSize: fonts.badgeSize, color: colors.comingSoon })
-      .setOrigin(0, 0.5);
-    const gap = sizes.bevel * 2;
-    const total = labelText.width + gap + badgeText.width;
-    labelText.setOrigin(0, 0.5).setX(-total / 2);
-    badgeText.setX(labelText.x + labelText.width + gap).setY(labelText.height * 0.08);
-    children.push(badgeText);
-  } else {
-    fitText(labelText, width - sizes.bevel * 4);
+    body.add(
+      drawText(scene, width / 2 - tokens.spacing.panelPadding, 0, themeCaps(badge), {
+        size: 'labelSize',
+        color: colors.accentText,
+        origin: [1, 0.5],
+      }),
+    );
   }
 
-  if (enabled) {
-    const hit = scene.add.rectangle(0, 0, width, height, 0x000000, 0).setInteractive({ useHandCursor: true });
-    hit.on('pointerover', () => plate.setState(selected ? 'selected' : 'hover'));
-    hit.on('pointerout', () => plate.setState(restState));
-    // Stop the click here so scene-wide handlers (e.g. firing at the grid underneath) don't also see it.
-    hit.on('pointerup', (_p: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
-      event.stopPropagation();
-      onClick?.();
-    });
-    children.push(hit);
-  }
+  const hit = scene.add.rectangle(0, 0, width, height, 0x000000, 0);
+  body.add(hit);
+  const animate = (scale: number, glowAlpha: number) => {
+    const duration = tokens.timings.hoverMs;
+    scene.tweens.killTweensOf([body, glow]);
+    scene.tweens.add({ targets: body, scale, duration, ease: 'Sine.out' });
+    scene.tweens.add({ targets: glow, alpha: glowAlpha, duration });
+  };
+  const rest = () => {
+    paint(false);
+    animate(1, 0);
+  };
+  hit.on('pointerover', () => {
+    paint(true);
+    animate(1.02, primary ? 0.5 : 0.18);
+  });
+  hit.on('pointerout', rest);
+  hit.on('pointerdown', () => animate(0.97, primary ? 0.7 : 0.3));
+  onPress(hit, () => {
+    animate(1, 0);
+    onClick?.();
+  });
 
-  return scene.add.container(x, y, children);
+  const setEnabled = (next: boolean) => {
+    const becameReady = next && !enabled;
+    enabled = next;
+    if (enabled) hit.setInteractive({ useHandCursor: true });
+    else hit.disableInteractive();
+    rest();
+    // A quick flare draws the eye when the main action becomes available.
+    if (becameReady && primary) scene.tweens.add({ targets: glow, alpha: { from: 0.9, to: 0 }, duration: 700 });
+  };
+  paint(false);
+  if (enabled) hit.setInteractive({ useHandCursor: true });
+
+  return {
+    root,
+    setEnabled,
+    setLabel: (next) => setText(label, themeCaps(next), width - tokens.spacing.sectionGap * 2),
+  };
 }

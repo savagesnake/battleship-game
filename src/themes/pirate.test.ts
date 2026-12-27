@@ -29,9 +29,7 @@ describe('pirateTheme', () => {
     );
   });
 
-  it('formats game-over stats', () => {
-    expect(text.statsLine('Ye', { shots: 42, hits: 17, accuracy: 17 / 42 }, '40%')).toBe(
-      'Ye — cannonballs: 42 · hits: 17 · aim: 40%',
-    );
+  it('labels game-over stats in pirate', () => {
+    expect(text.statLabels).toEqual({ shots: 'Cannonballs', hits: 'Hits', accuracy: 'Aim' });
   });
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BOARD_SIZE } from './constants';
 import { createSeededRandom } from './random';
 import {
+  clickCell,
   hasPlacedShips,
   initialPlacement,
   isReady,
@@ -11,6 +12,7 @@ import {
   resetPlacement,
   rotate,
   selectShip,
+  shipAt,
   type PlacementState,
 } from './placementState';
 
@@ -156,5 +158,48 @@ describe('hasPlacedShips', () => {
   it('is false again after picking the only placed ship back up', () => {
     const placed = placeAt(initialPlacement(), { row: 0, col: 0 }).state;
     expect(hasPlacedShips(selectShip(placed, 'Carrier'))).toBe(false);
+  });
+});
+
+describe('shipAt', () => {
+  const placed = placeAt(initialPlacement(), { row: 0, col: 0 }).state;
+
+  it('finds the ship on any of its cells', () => {
+    expect(shipAt(placed, { row: 0, col: 0 })).toBe('Carrier');
+    expect(shipAt(placed, { row: 1, col: 4 })).toBe('Carrier');
+  });
+
+  it('is null on open water', () => {
+    expect(shipAt(placed, { row: 2, col: 0 })).toBeNull();
+  });
+});
+
+describe('clickCell', () => {
+  it('places the selected ship', () => {
+    const { state, error } = clickCell(initialPlacement(), { row: 0, col: 0 });
+    expect(error).toBeNull();
+    expect(state.fleet.map((s) => s.name)).toEqual(['Carrier']);
+  });
+
+  it('reports an overlap instead of picking up while a ship is waiting to be placed', () => {
+    const placed = placeAt(initialPlacement(), { row: 0, col: 0 }).state;
+    expect(clickCell(placed, { row: 0, col: 0 })).toEqual({ state: placed, error: 'overlap' });
+  });
+
+  it('picks up the ship under the pointer once every ship is placed, keeping its direction', () => {
+    const full: PlacementState = {
+      ...placeAll(),
+      orientation: 'vertical',
+    };
+    const { state, error } = clickCell(full, { row: 0, col: 2 });
+    expect(error).toBeNull();
+    expect(state.selected).toBe('Carrier');
+    expect(state.orientation).toBe('horizontal');
+    expect(state.fleet).toHaveLength(4);
+  });
+
+  it('does nothing on open water when no ship is selected', () => {
+    const full = placeAll();
+    expect(clickCell(full, { row: BOARD_SIZE - 1, col: BOARD_SIZE - 1 })).toEqual({ state: full, error: null });
   });
 });

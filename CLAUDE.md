@@ -52,7 +52,7 @@ src/
   game/            # pure game logic — NO Phaser imports
   schemas/         # Zod schemas + inferred types
   scenes/          # Phaser scenes (Boot, Menu, Placement, Battle, GameOver)
-  view/            # small render helpers (drawCell, drawPeg, drawShip, ...)
+  view/            # everything that draws: layout, boards (GridView), water shader, effects, buttons
 tests/             # or co-located *.test.ts next to the code
 public/themes/     # per-theme sprite art + README.md art brief
 public/brand/      # art shared by every theme (game logo) + README.md

@@ -1,14 +1,20 @@
 import type { AnnounceText } from '../game/announce';
 import type { PlacementError } from '../game/placement';
-import type { PlayerStats } from '../game/stats';
 import type { GameMode } from '../schemas/gameMode';
 import type { ShipName } from '../schemas/ship';
 import type { ThemeId } from '../schemas/theme';
 
 /** Colours: numbers for Phaser fills, CSS strings for text. */
 export interface ThemeColors {
+  /** Page colour, and the shade used to dim things. */
   background: number;
+  /** Flat water, used when the animated water can't run and there's no tile. */
   water: number;
+  /** Animated water, from trough to crest to foam. */
+  waterDeep: number;
+  waterMid: number;
+  waterLight: number;
+  foam: number;
   gridLine: number;
   ship: number;
   shipSunk: number;
@@ -16,28 +22,23 @@ export interface ThemeColors {
   pegMiss: number;
   previewValid: number;
   previewInvalid: number;
+  /** Panels, then the buttons and rows that sit on them, then their outlines. */
+  surface: number;
+  surfaceRaised: number;
+  edge: number;
+  /** Main action, selection and the active turn. */
+  accent: number;
+  accentText: string;
+  /** Text on an accent-coloured button. */
+  onAccent: string;
+  /** Effects. */
+  fireHot: number;
+  fire: number;
+  smoke: number;
   text: string;
   textMuted: string;
-  buttonText: string;
-  buttonTextDisabled: string;
-  label: string;
-  sectionTitle: string;
-  pickerText: string;
-  pickerTextPlaced: string;
-  hint: string;
-  hintError: string;
-  /** Iron (or wood) plate used for buttons and rows; highlight/shadow give the bevel. */
-  plate: number;
-  plateHighlight: number;
-  plateShadow: number;
-  rivet: number;
-  /** Framed panel fill and its edge (rust on Classic, brass on Pirate). */
-  frame: number;
-  frameEdge: number;
-  /** Selection / hover glow. */
-  accent: number;
-  /** Inline "(Coming soon)" tag. */
-  comingSoon: string;
+  textDisabled: string;
+  textDanger: string;
   textShadow: string;
 }
 
@@ -47,12 +48,14 @@ export interface ThemeFonts {
   strongWeight: string;
   /** Buttons and headings in capitals (Classic's stencil look). */
   uppercase: boolean;
-  titleSize: string;
+  letterSpacing: number;
+  displaySize: string;
+  headlineSize: string;
+  sectionTitleSize: string;
+  buttonSize: string;
+  smallButtonSize: string;
   bodySize: string;
   labelSize: string;
-  buttonSize: string;
-  badgeSize: string;
-  sectionTitleSize: string;
 }
 
 /** Every player-facing string, so a theme can rename ships and change the wording (SPEC §8.1). */
@@ -69,18 +72,28 @@ export interface ThemeText extends AnnounceText {
   randomize: string;
   reset: string;
   ready: string;
-  placed: (ship: string) => string;
+  placed: string;
   targetTitle: string;
   fleetTitle: string;
   yourTurn: string;
+  /** Second status line before anyone has fired. */
+  openingHint: string;
   opponentAiming: string;
   youSankFleet: string;
   yourFleetSunk: string;
+  /** Short pop-ups over the cell a shot lands on. */
+  hitCallout: string;
+  missCallout: string;
+  /** Banners when a ship goes down. */
+  enemyShipSunk: (ship: string) => string;
+  ownShipSunk: (ship: string) => string;
+  /** Running tally beside a board's title. */
+  boardTally: (shots: number, hits: number) => string;
   winTitle: string;
   loseTitle: string;
   you: string;
   opponent: string;
-  statsLine: (who: string, stats: PlayerStats, accuracy: string) => string;
+  statLabels: Readonly<Record<'shots' | 'hits' | 'accuracy', string>>;
   playAgain: string;
   mainMenu: string;
   surrender: string;
@@ -113,21 +126,30 @@ export interface ThemeAssets {
   pegHit: string;
   pegMiss: string;
   /**
-   * Optional UI art (blank, transparent, no text). Each slot that's set replaces the drawn version;
-   * unset slots keep the drawn look. Plates and panels are drawn as nine-slices.
+   * Optional UI art (blank, transparent, no text), drawn as nine-slices. Each slot that's set replaces
+   * the drawn version; unset slots keep the drawn look.
    */
   ui?: Partial<Record<UiArtSlot, string>>;
 }
 
 export type ShipArtFit = 'contain' | 'fillLength';
 
-export type UiArtSlot = 'plate' | 'panel' | 'disc' | 'discSelected';
+export type UiArtSlot = 'plate' | 'panel';
+
+/** Corner treatment for panels and buttons: cut like the logo's steel plate, or rounded. */
+export interface ThemeShape {
+  corner: 'cut' | 'round';
+  radius: number;
+}
 
 export interface VisualTheme {
   id: ThemeId;
   label: string;
   colors: ThemeColors;
   fonts: ThemeFonts;
+  shape: ThemeShape;
+  /** CSS filter over the shared page background, so one image suits every theme. */
+  backdropFilter: string;
   text: ThemeText;
   assets: ThemeAssets;
 }

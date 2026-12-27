@@ -3,70 +3,102 @@
 
 export const tokens = {
   sizes: {
-    cellSize: 32,
-    gridLineWidth: 1,
+    /** Cell size on wide screens (boards side by side) and tall ones (boards stacked). */
+    cellSize: 40,
+    cellSizeTall: 32,
     pegRadius: 8,
-    labelGutter: 24,
-    buttonWidth: 240,
-    buttonHeight: 56,
-    shipInset: 4,
-    smallButtonWidth: 152,
-    smallButtonHeight: 44,
-    pickerRowHeight: 34,
-    pickerRowInset: 2,
-    pickerSquareSize: 12,
-    pickerSquareGap: 3,
-    pickerPadding: 12,
-    previewAlpha: 0.6,
-    /** Opacity of the theme-coloured panel behind the game, over the page background image. */
-    panelAlpha: 0.65,
-    placedAlpha: 0.4,
+    labelGutter: 26,
+    shipInset: 3,
     /** Source art is drawn at this many px per cell (see public/themes/README.md). */
     artCellPx: 64,
-    pickerShipHeight: 18,
-    loadingBarWidth: 240,
-    loadingBarHeight: 8,
-    rivetRadius: 2.5,
-    bevel: 4,
-    frameWidth: 3,
-    glowWidth: 4,
-    discRadius: 46,
-    dividerWidth: 1,
-    /** Opacity of the framed panel's fill. */
-    frameAlpha: 0.82,
-    tinyButtonWidth: 104,
-    tinyButtonHeight: 24,
+
+    buttonHeight: 64,
+    mediumButtonHeight: 48,
+    smallButtonHeight: 36,
+    smallButtonWidth: 128,
+
+    pickerRowHeight: 78,
+    pickerRowHeightTall: 52,
+    pickerRowGap: 8,
+    pickerPadding: 18,
+    pipSize: 8,
+
+    themeCardHeight: 116,
+    menuColumnWidth: 460,
+    rosterHeight: 52,
+    rosterHeightTall: 28,
+
+    dialogWidth: 440,
+    dialogHeight: 214,
+    resultsWidth: 640,
+    resultsRowHeight: 58,
+    bannerHeight: 76,
+
+    loadingBarWidth: 280,
+    loadingBarHeight: 4,
+
+    /** Highest device-pixel ratio we render at: beyond this the extra pixels aren't visible. */
+    maxPixelRatio: 2,
+  },
+  alphas: {
+    previewAlpha: 0.32,
+    ghostAlpha: 0.8,
+    panelAlpha: 0.72,
+    overlayAlpha: 0.72,
     revealedAlpha: 0.55,
-    overlayAlpha: 0.75,
-    dialogWidth: 352,
-    /** Inner padding of the confirm dialog's frame. */
-    dialogPadding: 18,
-    dialogHeight: 168,
+    placedAlpha: 0.45,
+    gridLineAlpha: 0.22,
+    /** Shade over the board that isn't in play. */
+    idleBoardAlpha: 0.34,
   },
   spacing: {
-    margin: 24,
-    gridGap: 32,
-    statusHeight: 64,
-    statusLineHeight: 26,
-    buttonGap: 16,
-    titleGap: 48,
-    sectionTitleHeight: 28,
-    sectionGap: 24,
-    /** Inner padding of the framed menu panel. */
-    panelPadding: 26,
-    /** Gap between the logo and the menu panel. */
-    logoPanelGap: 8,
-    /** Gap between the two theme discs. */
-    discGap: 44,
-    /** Height reserved for the menu title: the logo image, or the text title as a fallback. */
-    titleAreaHeight: 200,
-    /** Side margin for the logo; smaller than `margin` so the logo can use nearly the full width. */
-    logoMargin: 12,
-    previewGap: 8,
+    margin: 32,
+    marginTall: 20,
+    /** Between the two boards. */
+    gridGap: 56,
+    gridGapTall: 16,
+    hudHeight: 72,
+    hudHeightTall: 64,
+    sectionTitleHeight: 34,
+    sectionGap: 16,
+    buttonGap: 12,
+    logoHeight: 250,
+    themeLabelHeight: 40,
+    panelPadding: 28,
+  },
+  depths: {
+    scrim: -10,
+    board: 0,
+    ships: 10,
+    pegs: 20,
+    smoke: 30,
+    shade: 40,
+    reticle: 50,
+    hud: 60,
+    effects: 100,
+    banner: 200,
+    dialog: 1000,
   },
   timings: {
     aiDelayMs: 600,
-    gameOverDelayMs: 1200,
-    surrenderRevealMs: 2000,
+    shellFlightMs: 420,
+    /** How long the player sees a shot against them land before they can fire again. */
+    impactPauseMs: 260,
+    gameOverDelayMs: 2200,
+    surrenderRevealMs: 2400,
+    sinkStepMs: 90,
+    bannerHoldMs: 1000,
+    hoverMs: 120,
+    fadeMs: 220,
+    enterMs: 420,
+    staggerMs: 60,
+    countUpMs: 900,
+  },
+  motion: {
+    /** Camera shake strength, as a fraction of the screen. */
+    hitShake: 0.0035,
+    sunkShake: 0.008,
+    /** How far the page background shifts with the pointer, in CSS px. */
+    parallaxPx: 14,
   },
 } as const;
