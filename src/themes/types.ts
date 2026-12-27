@@ -114,6 +114,8 @@ export interface ThemeText extends AnnounceText {
  * Ships are drawn horizontal with the bow pointing right; the game rotates them for vertical placement.
  */
 export interface ThemeAssets {
+  /** Page background behind the whole game window (SPEC §8); set with CSS, not loaded by Phaser. */
+  background: string;
   ships: Readonly<Record<ShipName, string>>;
   /** Optional damaged/burning art shown when a ship is sunk; ships without it are tinted instead. */
   shipsSunk?: Partial<Record<ShipName, string>>;
@@ -148,7 +150,7 @@ export interface VisualTheme {
   colors: ThemeColors;
   fonts: ThemeFonts;
   shape: ThemeShape;
-  /** CSS filter over the shared page background, so one image suits every theme. */
+  /** CSS filter over the theme's page background, to tint it; 'none' shows the art as supplied. */
   backdropFilter: string;
   text: ThemeText;
   assets: ThemeAssets;

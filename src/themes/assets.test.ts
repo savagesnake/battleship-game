@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { THEMES } from './activeTheme';
-import { assetKey, BACKGROUND_PATH, BRAND_ASSETS, themeAssets, themeUiArt, UI_FONT, uiArtKey } from './assets';
+import { assetKey, BRAND_ASSETS, themeAssets, themeUiArt, UI_FONT, uiArtKey } from './assets';
 
 describe('assetKey', () => {
   it('builds per-theme texture keys', () => {
@@ -56,8 +56,19 @@ describe('art files', () => {
   );
 });
 
+describe('page backgrounds', () => {
+  it.each(Object.values(THEMES).map((theme) => [theme.id, theme.assets.background]))('%s: public/%s exists', (_theme, path) => {
+    expect(artOnDisk.has(`/public/${path}`)).toBe(true);
+  });
+
+  it('gives each theme its own image', () => {
+    const paths = Object.values(THEMES).map((theme) => theme.assets.background);
+    expect(new Set(paths).size).toBe(paths.length);
+  });
+});
+
 describe('brand art', () => {
-  const brandPaths: string[] = [...BRAND_ASSETS.map((a) => a.path), BACKGROUND_PATH, UI_FONT.path];
+  const brandPaths: string[] = [...BRAND_ASSETS.map((a) => a.path), UI_FONT.path];
 
   it.each(brandPaths)('public/%s exists', (path) => {
     expect(artOnDisk.has(`/public/${path}`)).toBe(true);

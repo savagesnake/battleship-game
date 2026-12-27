@@ -18,6 +18,7 @@ File names below are the Classic theme's. Other themes name their ship files aft
 | `water.svg` | 64 × 64 | Only shown without WebGL (the water is normally a shader coloured by the theme); must tile seamlessly |
 | `peg-hit.svg` | 64 × 64 | Hit marker, drawn over ships and water |
 | `peg-miss.svg` | 64 × 64 | Miss marker |
+| `background.jpg` | ~1920 wide, landscape | Page background behind the whole browser window. Shown with CSS `cover`, so edges get cropped on tall or narrow windows: keep the important parts near the centre. The menu covers the left third on wide windows, and the image is dimmed and blurred behind the boards. If it's missing, the page shows the theme's plain colour |
 
 **Rules for all art**
 
