@@ -15,9 +15,6 @@ export interface ButtonOptions {
   /** `primary` is the screen's main action; there should be one at most. */
   variant?: 'primary' | 'secondary' | undefined;
   enabled?: boolean | undefined;
-  align?: 'centre' | 'left' | undefined;
-  /** Tag on the right-hand side, e.g. "Coming soon". */
-  badge?: string | undefined;
   onClick?: (() => void) | undefined;
 }
 
@@ -39,7 +36,7 @@ export function onPress(target: Phaser.GameObjects.GameObject, action?: () => vo
 
 /** Button (SPEC §8) that lifts on hover and dips when pressed. Disabled buttons ignore the pointer entirely. */
 export function drawButton(scene: Phaser.Scene, options: ButtonOptions): ButtonView {
-  const { x, y, width, height, variant = 'secondary', badge, align = 'centre', onClick } = options;
+  const { x, y, width, height, variant = 'secondary', onClick } = options;
   const { colors, shape, id } = activeTheme();
   const primary = variant === 'primary';
   const small = height < tokens.sizes.buttonHeight;
@@ -84,16 +81,6 @@ export function drawButton(scene: Phaser.Scene, options: ButtonOptions): ButtonV
   // Hover and press scale the inner container, so they never fight a screen's entrance animation on `root`.
   const body = scene.add.container(0, 0, [glow, ...(art ? [art] : []), face, label]);
   const root = scene.add.container(x, y, [body]);
-  if (align === 'left') label.setOrigin(0, 0.5).setX(-width / 2 + tokens.spacing.panelPadding);
-  if (badge !== undefined) {
-    body.add(
-      drawText(scene, width / 2 - tokens.spacing.panelPadding, 0, themeCaps(badge), {
-        size: 'labelSize',
-        color: colors.accentText,
-        origin: [1, 0.5],
-      }),
-    );
-  }
 
   const hit = scene.add.rectangle(0, 0, width, height, 0x000000, 0);
   body.add(hit);

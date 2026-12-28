@@ -145,8 +145,8 @@ describe.each(shapes)('menu layout (%s)', (shape) => {
   const base = computeLayout(shape);
   const m = computeMenuLayout(shape);
 
-  it('stacks logo, modes and theme cards inside the column', () => {
-    const boxes = [m.logo, ...m.modeButtons.map(centred), ...m.themeCards];
+  it('stacks logo, Play and theme cards inside the column', () => {
+    const boxes = [m.logo, centred(m.playButton), ...m.themeCards];
     expectInside(m.column, base.width, base.height);
     expectNoOverlap(boxes);
     for (const box of boxes) {
@@ -156,9 +156,9 @@ describe.each(shapes)('menu layout (%s)', (shape) => {
     }
   });
 
-  it('puts the theme heading between the modes and the cards', () => {
-    const lastMode = m.modeButtons.map(centred).at(-1);
-    expect(m.themeLabel.y).toBeGreaterThan((lastMode?.y ?? Infinity) + (lastMode?.height ?? 0));
+  it('puts the theme heading between Play and the cards', () => {
+    const play = centred(m.playButton);
+    expect(m.themeLabel.y).toBeGreaterThan(play.y + play.height);
     expect(m.themeLabel.y).toBeLessThan(m.themeCards[0]?.y ?? 0);
   });
 });
