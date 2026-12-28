@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
+import { playSound } from '../audio/playSound';
 import { formatAccuracy, type PlayerStats } from '../game/stats';
 import { GameOverSchema, type GameOver } from '../schemas/gameOver';
 import { tokens } from '../theme';
 import { activeTheme } from '../themes/activeTheme';
 import { drawButton } from '../view/drawButton';
 import { drawPanel } from '../view/drawPanel';
+import { drawSoundButton } from '../view/drawSoundButton';
 import { drawText } from '../view/drawText';
 import { driftingEmbers } from '../view/effects';
 import { goTo, openScene } from '../view/transition';
@@ -38,8 +40,10 @@ export class GameOverScene extends Phaser.Scene {
     const won = winner === 'player1';
     openScene(this, won ? 'bright' : 'dim', { instant: !this.animateIn });
     const { colors, text } = activeTheme();
-    const { results } = layouts();
+    const { results, layout } = layouts();
     if (won) driftingEmbers(this, 35);
+
+    drawSoundButton(this, layout.hud.soundAlone);
 
     const title = drawText(
       this,
@@ -75,6 +79,7 @@ export class GameOverScene extends Phaser.Scene {
     drawButton(this, { ...menu, label: text.mainMenu, onClick: () => goTo(this, 'Menu') });
 
     if (this.animateIn) {
+      playSound(this, won ? 'win' : 'lose');
       const scale = title.scale;
       this.tweens.add({ targets: title, scale: { from: scale * 1.5, to: scale }, alpha: { from: 0, to: 1 }, duration: tokens.timings.enterMs, ease: 'Cubic.out' });
     }

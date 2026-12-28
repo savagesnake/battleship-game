@@ -4,6 +4,7 @@ import { activeTheme } from '../themes/activeTheme';
 import { LOGO_KEY } from '../themes/assets';
 import { fitWithin } from './boardLayout';
 import { drawButton, type ButtonView } from './drawButton';
+import { drawSoundButton } from './drawSoundButton';
 import { drawText, setText, themeCaps } from './drawText';
 import { layouts } from './viewport';
 
@@ -17,7 +18,7 @@ export interface HudView {
   setDetail: (value: string, tone?: HudTone) => void;
 }
 
-/** Top bar for Placement and Battle: logo, status lines and one button. */
+/** Top bar for Placement and Battle: logo, status lines, the speaker button and one more. */
 export function createHud(scene: Phaser.Scene, button: { label: string; onClick: () => void }): HudView {
   const { hud } = layouts().layout;
   const { colors } = activeTheme();
@@ -46,6 +47,7 @@ export function createHud(scene: Phaser.Scene, button: { label: string; onClick:
 
   const view = drawButton(scene, { ...hud.button, ...button, width: sizes.smallButtonWidth, height: sizes.smallButtonHeight });
   view.root.setDepth(depths.hud);
+  drawSoundButton(scene, hud.sound);
   return {
     button: view,
     setHeadline: (value, tone = 'normal') => swap(headline, themeCaps(value), toneColor(tone, colors.text)),

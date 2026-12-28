@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { playSound } from '../audio/playSound';
 import { SHIP_SIZE } from '../game/fleet';
 import type { ShipName } from '../schemas/ship';
 import { tokens } from '../theme';
@@ -75,7 +76,10 @@ export function drawShipRow(scene: Phaser.Scene, row: Rect, name: ShipName, onCl
     paint();
     if (icon) scene.tweens.add({ targets: icon, x: right, duration: timings.hoverMs });
   });
-  onPress(hit, onClick);
+  onPress(hit, () => {
+    playSound(scene, 'click');
+    onClick();
+  });
   paint();
 
   return {

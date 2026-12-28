@@ -16,6 +16,7 @@ export const tokens = {
     mediumButtonHeight: 48,
     smallButtonHeight: 36,
     smallButtonWidth: 128,
+    soundButtonWidth: 40,
 
     pickerRowHeight: 78,
     pickerRowHeightTall: 52,
@@ -100,5 +101,22 @@ export const tokens = {
     sunkShake: 0.008,
     /** How far the page background shifts with the pointer, in CSS px. */
     parallaxPx: 14,
+  },
+  audio: {
+    /** Loudness of each sound against the others, 0 to 1; the same in every theme (SPEC §8.3). */
+    volumes: {
+      gun: 0.8,
+      enemyGun: 0.5,
+      whistle: 0.16,
+      splash: 0.6,
+      explosion: 0.8,
+      sink: 0.7,
+      place: 0.35,
+      rotate: 0.2,
+      invalid: 0.3,
+      click: 0.25,
+      win: 0.2,
+      lose: 0.2,
+    },
   },
 } as const;

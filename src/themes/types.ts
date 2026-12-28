@@ -1,3 +1,4 @@
+import type { ThemeSounds } from '../audio/sounds';
 import type { AnnounceText } from '../game/announce';
 import type { PlacementError } from '../game/placement';
 import type { ShipName } from '../schemas/ship';
@@ -152,5 +153,6 @@ export interface VisualTheme {
   /** CSS filter over the theme's page background, to tint it; 'none' shows the art as supplied. */
   backdropFilter: string;
   text: ThemeText;
+  sounds: ThemeSounds;
   assets: ThemeAssets;
 }

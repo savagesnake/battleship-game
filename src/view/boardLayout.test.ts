@@ -22,6 +22,9 @@ const centred = (r: Rect): Rect => ({ ...r, x: r.x - r.width / 2, y: r.y - r.hei
 const overlaps = (a: Rect, b: Rect) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
+const soundButton = (at: { x: number; y: number }): Rect =>
+  centred({ ...at, width: tokens.sizes.soundButtonWidth, height: tokens.sizes.smallButtonHeight });
+
 function expectNoOverlap(boxes: Rect[]): void {
   boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => expect(overlaps(a, b), JSON.stringify([a, b])).toBe(false)));
 }
@@ -65,12 +68,12 @@ describe.each(shapes)('battle layout (%s)', (shape) => {
     expect(layout.ocean.cellSize).toBe(layout.target.cellSize);
   });
 
-  it('keeps the button and text inside the top bar, clear of each other', () => {
+  it('keeps the buttons and text inside the top bar, clear of each other', () => {
     const { hud } = layout;
     const button = centred({ ...hud.button, width: tokens.sizes.smallButtonWidth, height: tokens.sizes.smallButtonHeight });
     const text = { x: hud.text.x - hud.text.width * hud.text.align, y: hud.y, width: hud.text.width, height: hud.height };
     expect(button.x + button.width).toBeLessThanOrEqual(hud.x + hud.width);
-    expectNoOverlap([button, text, ...(hud.logo ? [hud.logo] : [])]);
+    expectNoOverlap([button, soundButton(hud.sound), text, ...(hud.logo ? [hud.logo] : [])]);
     expect(hud.lines[1]).toBeGreaterThan(hud.lines[0]);
     expect(hud.lines[1]).toBeLessThan(hud.y + hud.height);
   });
@@ -156,6 +159,11 @@ describe.each(shapes)('menu layout (%s)', (shape) => {
     }
   });
 
+  it('keeps the speaker button clear of the menu', () => {
+    expectInside(soundButton(base.hud.soundAlone), base.width, base.height);
+    expectNoOverlap([soundButton(base.hud.soundAlone), m.column]);
+  });
+
   it('puts the theme heading between Play and the cards', () => {
     const play = centred(m.playButton);
     expect(m.themeLabel.y).toBeGreaterThan(play.y + play.height);
@@ -166,6 +174,11 @@ describe.each(shapes)('menu layout (%s)', (shape) => {
 describe.each(shapes)('results layout (%s)', (shape) => {
   const base = computeLayout(shape);
   const r = computeResultsLayout(shape);
+
+  it('keeps the speaker button clear of the title and panel', () => {
+    const title = centred({ ...r.title, height: 60 });
+    expectNoOverlap([soundButton(base.hud.soundAlone), title, r.panel]);
+  });
 
   it('keeps the title above the panel and the rows above the buttons', () => {
     expectInside(r.panel, base.width, base.height);

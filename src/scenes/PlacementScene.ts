@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { playSound } from '../audio/playSound';
+import type { SoundName } from '../audio/sounds';
 import { oceanBoard, startingView } from '../game/boardCells';
 import { FLEET } from '../game/fleet';
 import { randomFleet, type PlacementError } from '../game/placement';
@@ -81,10 +83,10 @@ export class PlacementScene extends Phaser.Scene {
       const row = pickerRows[i];
       if (row) rows.set(name, drawShipRow(this, row, name, () => this.applyState(selectShip(this.state, name))));
     });
-    const button = (key: keyof typeof buttons, label: string, onClick: () => void) =>
-      drawButton(this, { ...buttons[key], label, onClick, variant: key === 'ready' ? 'primary' : 'secondary', enabled: key !== 'ready' });
-    const rotateButton = button('rotate', text.rotate('↔'), () => this.applyState(rotate(this.state)));
-    const randomizeButton = button('randomize', text.randomize, () => this.applyState(randomizePlacement(this.state, Math.random)));
+    const button = (key: keyof typeof buttons, label: string, onClick: () => void, sound?: SoundName) =>
+      drawButton(this, { ...buttons[key], label, onClick, sound, variant: key === 'ready' ? 'primary' : 'secondary', enabled: key !== 'ready' });
+    const rotateButton = button('rotate', text.rotate('↔'), () => this.applyState(rotate(this.state)), 'rotate');
+    const randomizeButton = button('randomize', text.randomize, () => this.applyState(randomizePlacement(this.state, Math.random)), 'place');
     const resetButton = button('reset', text.reset, () => this.applyState(resetPlacement()));
     const readyButton = button('ready', text.ready, () => this.startBattle());
     this.ui = { hud, grid: new GridView(this, grid), rows, rotate: rotateButton, ready: readyButton };
@@ -106,10 +108,15 @@ export class PlacementScene extends Phaser.Scene {
       const coord = cellAt(grid, pointer.worldX, pointer.worldY);
       if (!coord) return;
       const { state, error } = clickCell(this.state, coord);
+      if (error) playSound(this, 'invalid');
+      else if (state.fleet.length > this.state.fleet.length) playSound(this, 'place');
+      else if (state !== this.state) playSound(this, 'click');
       this.applyState(state, error);
     });
     this.input.keyboard?.on('keydown-R', () => {
-      if (!this.dialog) this.applyState(rotate(this.state));
+      if (this.dialog) return;
+      playSound(this, 'rotate');
+      this.applyState(rotate(this.state));
     });
     this.input.keyboard?.on('keydown-ESC', () => this.closeLeaveDialog());
     this.refresh();
