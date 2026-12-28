@@ -20,9 +20,9 @@ This is a rebuild of the earlier [simple-battleship](https://github.com/savagesn
 | **vs Player (online)** | Planned, after v1 | Two humans, each on their own device, joined by a room code or link. Not built in v1. |
 
 - Hot-seat (two players sharing one device) is dropped. vs Player will be online instead.
-- The main menu lists vs Player as a disabled option labelled "Coming soon"; selecting it does nothing. No other vs Player UI is built in v1.
+- The main menu has one **Play** button, which starts a vs Computer game. vs Player isn't shown anywhere in the game until it's built.
 - The game logic must still be structured so online play can be added later without rewriting `src/game/` (see §9.1).
-- Put all three the game mode options together on the main starting screen so players can configure their entire match before it begins. the game mode choices (Player vs. Computer,  Player vs. Player and Theme Selection ).
+- Play and the theme picker (§8.1) sit together on the main menu, so players set up their match on one screen.
 
 ## 3. Board
 
@@ -124,7 +124,7 @@ Ship names shown to players come from the theme (§8.1). Internally the 4-cell s
 ## 7. Screens / flow
 
 0. **Boot** — loads every theme's art with a progress bar (§8).
-1. **Main menu** — the Ironclad Grid logo over a *vs Computer* button that starts Placement, a disabled *vs Player — Coming soon* option (see §2), and the theme picker (§8.1). On wide windows it's a column on the left, so the background art shows.
+1. **Main menu** — the Ironclad Grid logo over a *Play* button that starts Placement (vs Computer, see §2) and the theme picker (§8.1). On wide windows it's a column on the left, so the background art shows.
 2. **Placement** — the human places their fleet; the computer places its fleet randomly. **Main menu** goes back before the game starts (§4.3).
 3. **Battle** — both boards (§3), fleet strips, and the top bar with whose turn it is and the last shot.
 4. **Game over** — winner, both players' stats side by side, Play again / Main menu.

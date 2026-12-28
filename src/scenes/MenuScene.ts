@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_MODES } from '../game/modes';
+import type { GameMode } from '../schemas/gameMode';
 import { ThemeIdSchema } from '../schemas/theme';
 import { tokens } from '../theme';
 import { activeTheme, setActiveTheme } from '../themes/activeTheme';
@@ -13,7 +13,7 @@ import { reducedMotion } from '../view/motion';
 import { enterInTurn, goTo, openScene } from '../view/transition';
 import { isRelayout, layouts, viewRect } from '../view/viewport';
 
-// Main menu (SPEC §2, §7): logo, game modes and theme choice on one screen.
+// Main menu (SPEC §2, §7): logo, Play and theme choice on one screen.
 export class MenuScene extends Phaser.Scene {
   private animateIn = true;
 
@@ -32,22 +32,14 @@ export class MenuScene extends Phaser.Scene {
     this.drawScrim();
     driftingEmbers(this, 70);
 
-    const groups = [this.drawLogo()];
-    GAME_MODES.forEach((option, index) => {
-      const at = menu.modeButtons[index];
-      if (!at) return;
-      groups.push(
-        drawButton(this, {
-          ...at,
-          label: text.modeLabels[option.mode],
-          variant: option.available ? 'primary' : 'secondary',
-          enabled: option.available,
-          align: 'left',
-          badge: option.available ? undefined : text.comingSoon,
-          onClick: () => goTo(this, 'Placement', { mode: option.mode }),
-        }).root,
-      );
+    const mode: GameMode = 'vsComputer';
+    const play = drawButton(this, {
+      ...menu.playButton,
+      label: text.play,
+      variant: 'primary',
+      onClick: () => goTo(this, 'Placement', { mode }),
     });
+    const groups = [this.drawLogo(), play.root];
 
     const { themeLabel } = menu;
     const picker = this.add.container(0, 0, [

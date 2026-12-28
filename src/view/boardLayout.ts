@@ -203,8 +203,8 @@ export interface MenuLayout {
   column: Rect;
   /** Box the logo is fitted into (SPEC §8); the text fallback is centred in it too. */
   logo: Rect;
-  /** Game-mode buttons, by centre and size, top to bottom. */
-  modeButtons: Rect[];
+  /** Play button, by centre and size. */
+  playButton: Rect;
   /** Left end of the theme heading's centre line. */
   themeLabel: Point;
   /** Theme cards, left to right. */
@@ -215,7 +215,6 @@ export interface MenuLayout {
 export function computeMenuLayout(
   shape: ScreenShape,
   tokens: LayoutTokens = sharedTokens,
-  modeCount = 2,
   themeCount = 2,
 ): MenuLayout {
   const base = computeLayout(shape, tokens);
@@ -223,23 +222,17 @@ export function computeMenuLayout(
   const width = Math.min(sizes.menuColumnWidth, base.hud.width);
   const x = shape === 'wide' ? base.hud.x : (base.width - width) / 2;
 
-  const modesHeight = modeCount * sizes.buttonHeight + (modeCount - 1) * spacing.buttonGap;
   const height =
-    spacing.logoHeight + spacing.margin + modesHeight + spacing.sectionGap + spacing.themeLabelHeight + sizes.themeCardHeight;
+    spacing.logoHeight + spacing.margin + sizes.buttonHeight + spacing.sectionGap + spacing.themeLabelHeight + sizes.themeCardHeight;
   const y = (base.height - height) / 2;
-  const modesTop = y + spacing.logoHeight + spacing.margin;
-  const labelTop = modesTop + modesHeight + spacing.sectionGap;
+  const playTop = y + spacing.logoHeight + spacing.margin;
+  const labelTop = playTop + sizes.buttonHeight + spacing.sectionGap;
   const cardWidth = (width - spacing.buttonGap * (themeCount - 1)) / themeCount;
 
   return {
     column: { x, y, width, height },
     logo: { x, y, width, height: spacing.logoHeight },
-    modeButtons: Array.from({ length: modeCount }, (_, i) => ({
-      x: x + width / 2,
-      y: modesTop + sizes.buttonHeight / 2 + i * (sizes.buttonHeight + spacing.buttonGap),
-      width,
-      height: sizes.buttonHeight,
-    })),
+    playButton: { x: x + width / 2, y: playTop + sizes.buttonHeight / 2, width, height: sizes.buttonHeight },
     themeLabel: { x, y: labelTop + spacing.themeLabelHeight * 0.42 },
     themeCards: Array.from({ length: themeCount }, (_, i) => ({
       x: x + i * (cardWidth + spacing.buttonGap),
