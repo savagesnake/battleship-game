@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { playSound } from '../audio/playSound';
 import { chooseShot } from '../game/ai';
 import { shotStatus } from '../game/announce';
 import { oceanBoard, targetBoard } from '../game/boardCells';
@@ -179,6 +180,9 @@ export class BattleScene extends Phaser.Scene {
     this.input.setDefaultCursor('default');
     const release = board.lockOn(outcome.coord);
     const from = byHuman ? this.ownGun() : this.enemyGun();
+    // Enemy guns always sound the same distance away, so they never hint at where the ships are.
+    playSound(this, byHuman ? 'gun' : 'enemyGun');
+    playSound(this, 'whistle');
     if (byHuman) muzzleFlash(this, from, cellSize);
     fireShell(this, from, cellCenter(board.grid, outcome.coord), cellSize, () => {
       release();
@@ -211,6 +215,7 @@ export class BattleScene extends Phaser.Scene {
     const at = cellCenter(board.grid, outcome.coord);
     this.lastOutcome = outcome;
 
+    playSound(this, outcome.result === 'miss' ? 'splash' : outcome.sunk ? 'sink' : 'explosion');
     if (outcome.result === 'miss') {
       splash(this, at, cellSize);
       callout(this, at, cellSize, text.missCallout, colors.text);

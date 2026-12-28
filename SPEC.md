@@ -197,12 +197,22 @@ All player-facing text lives in the theme (`src/themes/<theme>.ts`). Long themed
 - **Screens** fade between each other; menu items slide in; game-over stats count up.
 - **Reduced motion:** when the player's system asks for less motion, screen shake, background movement, embers, rocking and drifting smoke are turned off.
 
+### 8.3 Sound
+
+- **What makes a sound:** firing, the shell in flight, a splash for a miss, an explosion for a hit, a longer rumble when a ship sinks, placing and turning ships, an invalid placement, button presses, and a short win or lose tune on the game-over screen. A shot's result is only heard once its shell lands.
+- **Enemy guns** are quieter and always sound equally far away, so they never hint at where the enemy ships are.
+- **Themes:** each theme has its own version of every sound: heavy guns, steel and sonar on Classic; black-powder cannon, timber and a ship's bell on Pirate. Relative volumes are the same in both.
+- **Generated in code:** sounds are built from tones and filtered noise with the browser's Web Audio, from recipes in `src/themes/<theme>Sounds.ts`. There are no audio files.
+- **Mute:** a speaker button, left of the top bar's other button and at the top right of the menu and game-over screens. The **M** key does the same. Sound starts on, and the choice isn't saved between visits (§12).
+- Browsers keep a page silent until the first click or key press. Without audio support the game plays on silently.
+
 ## 9. Architecture (summary)
 
 - **`src/game/`** — pure TypeScript game logic, no Phaser: board model, placement validation, shot resolution, sunk/win detection, AI.
 - **`src/schemas/`** — Zod schemas for core data (coordinate, ship, placement, shot, game state). Used to validate state at boundaries (e.g. loading saved state, debug input).
 - **`src/scenes/`** — Phaser scenes: `Menu`, `Placement`, `Battle`, `GameOver`.
-- **`src/theme.ts`** — visual tokens (§8).
+- **`src/theme.ts`** — visual tokens (§8) and sound volumes (§8.3).
+- **`src/audio/`** — builds sounds from the active theme's recipes and handles mute (§8.3).
 - **`src/view/`** — the only code that draws. `boardLayout.ts` computes all positions (grid origins, cell ↔ pixel) for wide and tall windows from theme tokens; `viewport.ts` picks between them and sizes the canvas; `gridView.ts` draws a board; `drawOcean.ts` is the water shader; `effects.ts` holds the one-off animations.
 - **Board views** — `oceanBoard(view)` and `targetBoard(view)` in `src/game/boardCells.ts` turn a player's view into per-cell state and ship shapes; the target grid only ever includes sunk enemy ships.
 - State changes go through pure functions like `placeShip(board, ship) → board | error` and `fireShot(state, coord) → { state, result }`.
@@ -247,7 +257,7 @@ Anything beyond this list needs a clear reason and approval first (see CLAUDE.md
 
 ## 12. Out of scope for v1
 
-Online multiplayer (planned after v1, see §2), hot-seat / same-device two-player, accounts, sound/music, custom grid sizes or fleets, "salvo" or other variant rules, mobile-specific features beyond the stacked layout (§3), persistence between sessions.
+Online multiplayer (planned after v1, see §2), hot-seat / same-device two-player, accounts, music, custom grid sizes or fleets, "salvo" or other variant rules, mobile-specific features beyond the stacked layout (§3), persistence between sessions.
 
 ## 13. Open questions
 

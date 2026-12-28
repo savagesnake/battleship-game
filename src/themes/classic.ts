@@ -1,3 +1,4 @@
+import { classicSounds } from './classicSounds';
 import type { VisualTheme } from './types';
 
 /** Modern warships; the original v1 look and wording. */
@@ -109,6 +110,7 @@ export const classicTheme = {
     stay: 'Stay',
     leave: 'Leave',
   },
+  sounds: classicSounds,
   assets: {
     background: 'themes/classic/background.jpg',
     ships: {

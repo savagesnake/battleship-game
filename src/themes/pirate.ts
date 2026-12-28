@@ -1,3 +1,4 @@
+import { pirateSounds } from './pirateSounds';
 import type { VisualTheme } from './types';
 
 /** Pirate ships, pirate names and pirate wording. Same rules and ship lengths as Classic. */
@@ -108,6 +109,7 @@ export const pirateTheme = {
     stay: 'Stay',
     leave: 'Leave',
   },
+  sounds: pirateSounds,
   assets: {
     background: 'themes/pirate/background.jpg',
     ships: {

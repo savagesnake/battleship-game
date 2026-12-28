@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { playSound } from '../audio/playSound';
 import type { GameMode } from '../schemas/gameMode';
 import { ThemeIdSchema } from '../schemas/theme';
 import { tokens } from '../theme';
@@ -8,6 +9,7 @@ import { fitWithin } from '../view/boardLayout';
 import { drawButton } from '../view/drawButton';
 import { drawText } from '../view/drawText';
 import { drawThemeCard } from '../view/drawThemeCard';
+import { drawSoundButton } from '../view/drawSoundButton';
 import { driftingEmbers } from '../view/effects';
 import { reducedMotion } from '../view/motion';
 import { enterInTurn, goTo, openScene } from '../view/transition';
@@ -28,10 +30,11 @@ export class MenuScene extends Phaser.Scene {
   create(): void {
     openScene(this, 'bright', { instant: !this.animateIn });
     const { text, id: currentTheme } = activeTheme();
-    const { menu } = layouts();
+    const { menu, layout } = layouts();
     this.drawScrim();
     driftingEmbers(this, 70);
 
+    drawSoundButton(this, layout.hud.soundAlone);
     const mode: GameMode = 'vsComputer';
     const play = drawButton(this, {
       ...menu.playButton,
@@ -55,6 +58,7 @@ export class MenuScene extends Phaser.Scene {
           onClick: () => {
             if (id === currentTheme) return;
             setActiveTheme(id);
+            playSound(this, 'click');
             goTo(this, 'Menu');
           },
         }),

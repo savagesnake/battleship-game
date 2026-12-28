@@ -48,10 +48,11 @@ npm run typecheck    # tsc --noEmit
 src/
   main.ts          # Phaser game config and boot
   theme.ts         # shared tokens: sizes, spacing, timings (same in every theme)
-  themes/          # per-theme colours, fonts and player-facing text; activeTheme()
+  themes/          # per-theme colours, fonts, player-facing text and sound recipes; activeTheme()
   game/            # pure game logic — NO Phaser imports
   schemas/         # Zod schemas + inferred types
   scenes/          # Phaser scenes (Boot, Menu, Placement, Battle, GameOver)
+  audio/           # sound effects: recipe types, Web Audio generator, playSound() and mute
   view/            # everything that draws: layout, boards (GridView), water shader, effects, buttons
 tests/             # or co-located *.test.ts next to the code
 public/themes/     # per-theme sprite art + README.md art brief

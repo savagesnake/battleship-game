@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { playSound } from '../audio/playSound';
+import type { SoundName } from '../audio/sounds';
 import { tokens } from '../theme';
 import { activeTheme } from '../themes/activeTheme';
 import { uiArtKey } from '../themes/assets';
@@ -15,6 +17,8 @@ export interface ButtonOptions {
   /** `primary` is the screen's main action; there should be one at most. */
   variant?: 'primary' | 'secondary' | undefined;
   enabled?: boolean | undefined;
+  /** Played when pressed; `null` when the caller makes its own sound. */
+  sound?: SoundName | null | undefined;
   onClick?: (() => void) | undefined;
 }
 
@@ -36,7 +40,7 @@ export function onPress(target: Phaser.GameObjects.GameObject, action?: () => vo
 
 /** Button (SPEC §8) that lifts on hover and dips when pressed. Disabled buttons ignore the pointer entirely. */
 export function drawButton(scene: Phaser.Scene, options: ButtonOptions): ButtonView {
-  const { x, y, width, height, variant = 'secondary', onClick } = options;
+  const { x, y, width, height, variant = 'secondary', sound = 'click', onClick } = options;
   const { colors, shape, id } = activeTheme();
   const primary = variant === 'primary';
   const small = height < tokens.sizes.buttonHeight;
@@ -102,6 +106,7 @@ export function drawButton(scene: Phaser.Scene, options: ButtonOptions): ButtonV
   hit.on('pointerdown', () => animate(0.97, primary ? 0.7 : 0.3));
   onPress(hit, () => {
     animate(1, 0);
+    if (sound) playSound(scene, sound);
     onClick?.();
   });
 
