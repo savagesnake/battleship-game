@@ -118,5 +118,7 @@ export const tokens = {
       win: 0.2,
       lose: 0.2,
     },
+    /** Battle music sits under all of the above. The song is mastered loud, so this is low. */
+    music: { volume: 0.09, fadeInMs: 2000, fadeOutMs: 1500 },
   },
 } as const;
