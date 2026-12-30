@@ -197,13 +197,16 @@ All player-facing text lives in the theme (`src/themes/<theme>.ts`). Long themed
 - **Screens** fade between each other; menu items slide in; game-over stats count up.
 - **Reduced motion:** when the player's system asks for less motion, screen shake, background movement, embers, rocking and drifting smoke are turned off.
 
-### 8.3 Sound
+### 8.3 Sound and music
 
 - **What makes a sound:** firing, the shell in flight, a splash for a miss, an explosion for a hit, a longer rumble when a ship sinks, placing and turning ships, an invalid placement, button presses, and a short win or lose tune on the game-over screen. A shot's result is only heard once its shell lands.
 - **Enemy guns** are quieter and always sound equally far away, so they never hint at where the enemy ships are.
 - **Themes:** each theme has its own version of every sound: heavy guns, steel and sonar on Classic; black-powder cannon, timber and a ship's bell on Pirate. Relative volumes are the same in both.
-- **Generated in code:** sounds are built from tones and filtered noise with the browser's Web Audio, from recipes in `src/themes/<theme>Sounds.ts`. There are no audio files.
-- **Mute:** a speaker button, left of the top bar's other button and at the top right of the menu and game-over screens. The **M** key does the same. Sound starts on, and the choice isn't saved between visits (§12).
+- **Music:** one song, `public/music/salt_and_steel.mp3` (about 3 minutes), plays quietly on every screen and in every theme, well under the sound effects. It starts on the main menu and loops without a break from then on: changing screen or theme, starting another game or resizing the window never restarts it. It dips for a few seconds while the win or lose tune plays. It never reacts to the battle, so it gives nothing away about the enemy. Leaving the tab pauses it.
+- **Loading the music:** the download starts once the main menu is showing, and the song fades in when it's ready. If it can't load, the game goes on without music and tries again at the next visit to the menu.
+- **Effects are generated in code:** sound effects are built from tones and filtered noise with the browser's Web Audio, from recipes in `src/themes/<theme>Sounds.ts`. They have no audio files.
+- **Sound menu:** a speaker button sits left of the top bar's other button, and at the top right of the menu and game-over screens. It opens a small dropdown with two on/off rows, **Music** and **Sound effects** (Pirate: "Shanties", "Cannon & clatter"), which switch straight away and leave the menu open. Pressing the speaker again, clicking anywhere else or **Esc** closes it, and that click does nothing else. The battle doesn't pause while it's open. The speaker shows two waves with both on, one with only one on, and a cross with both off.
+- **Sound settings:** the win and lose tunes count as sound effects; with effects off the music doesn't dip for them. Music keeps its place while off. **N** switches the music; **M** silences everything, and pressing it again brings back what was on before. Both settings start on, and neither is saved between visits (§12).
 - Browsers keep a page silent until the first click or key press. Without audio support the game plays on silently.
 
 ## 9. Architecture (summary)
@@ -211,8 +214,8 @@ All player-facing text lives in the theme (`src/themes/<theme>.ts`). Long themed
 - **`src/game/`** — pure TypeScript game logic, no Phaser: board model, placement validation, shot resolution, sunk/win detection, AI.
 - **`src/schemas/`** — Zod schemas for core data (coordinate, ship, placement, shot, game state). Used to validate state at boundaries (e.g. loading saved state, debug input).
 - **`src/scenes/`** — Phaser scenes: `Menu`, `Placement`, `Battle`, `GameOver`.
-- **`src/theme.ts`** — visual tokens (§8) and sound volumes (§8.3).
-- **`src/audio/`** — builds sounds from the active theme's recipes and handles mute (§8.3).
+- **`src/theme.ts`** — visual tokens (§8) and sound and music volumes (§8.3).
+- **`src/audio/`** — builds sounds from the active theme's recipes, loads and loops the song, and holds the music and sound-effects settings (§8.3).
 - **`src/view/`** — the only code that draws. `boardLayout.ts` computes all positions (grid origins, cell ↔ pixel) for wide and tall windows from theme tokens; `viewport.ts` picks between them and sizes the canvas; `gridView.ts` draws a board; `drawOcean.ts` is the water shader; `effects.ts` holds the one-off animations.
 - **Board views** — `oceanBoard(view)` and `targetBoard(view)` in `src/game/boardCells.ts` turn a player's view into per-cell state and ship shapes; the target grid only ever includes sunk enemy ships.
 - State changes go through pure functions like `placeShip(board, ship) → board | error` and `fireShot(state, coord) → { state, result }`.
@@ -257,7 +260,7 @@ Anything beyond this list needs a clear reason and approval first (see CLAUDE.md
 
 ## 12. Out of scope for v1
 
-Online multiplayer (planned after v1, see §2), hot-seat / same-device two-player, accounts, music, custom grid sizes or fleets, "salvo" or other variant rules, mobile-specific features beyond the stacked layout (§3), persistence between sessions.
+Online multiplayer (planned after v1, see §2), hot-seat / same-device two-player, accounts, custom grid sizes or fleets, "salvo" or other variant rules, mobile-specific features beyond the stacked layout (§3), persistence between sessions.
 
 ## 13. Open questions
 

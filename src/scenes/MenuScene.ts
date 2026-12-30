@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { startMusic } from '../audio/music';
 import { playSound } from '../audio/playSound';
 import type { GameMode } from '../schemas/gameMode';
 import { ThemeIdSchema } from '../schemas/theme';
@@ -31,6 +32,7 @@ export class MenuScene extends Phaser.Scene {
     openScene(this, 'bright', { instant: !this.animateIn });
     const { text, id: currentTheme } = activeTheme();
     const { menu, layout } = layouts();
+    startMusic(this);
     this.drawScrim();
     driftingEmbers(this, 70);
 

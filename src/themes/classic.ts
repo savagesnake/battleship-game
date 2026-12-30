@@ -109,6 +109,7 @@ export const classicTheme = {
     leaveSetupBody: 'Your ship placement will be lost.',
     stay: 'Stay',
     leave: 'Leave',
+    soundLabels: { music: 'Music', effects: 'Sound effects' },
   },
   sounds: classicSounds,
   assets: {

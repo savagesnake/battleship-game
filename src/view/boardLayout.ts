@@ -33,15 +33,27 @@ export interface GridLayout {
   titleY: number;
 }
 
+interface HudLine {
+  y: number;
+  width: number;
+}
+
+/** The speaker button and the menu it opens. */
+export interface SoundButtonLayout {
+  button: Point;
+  menu: Rect;
+}
+
 /** Top bar shared by Placement and Battle: two text lines, buttons on the right and (wide only) the logo. */
 export interface HudLayout extends Rect {
   /** `align` is the text origin: 0.5 centred, 0 left-aligned. */
-  text: { x: number; align: 0 | 0.5; width: number };
-  lines: readonly [number, number];
+  text: { x: number; align: 0 | 0.5 };
+  /** Main line, then the supporting line. */
+  lines: readonly [HudLine, HudLine];
   button: Point;
-  /** Speaker button, beside the main one; `soundAlone` is its place on screens without a top bar. */
-  sound: Point;
-  soundAlone: Point;
+  /** Beside the main button; `soundAlone` is its place on screens without a top bar. */
+  sound: SoundButtonLayout;
+  soundAlone: SoundButtonLayout;
   logo: Rect | null;
 }
 
@@ -98,16 +110,34 @@ export function computeLayout(shape: ScreenShape, tokens: LayoutTokens = sharedT
   const logoWidth = hudHeight * 2;
   const right = margin + hudInner.width;
   const buttonsWidth = sizes.smallButtonWidth + spacing.buttonGap + sizes.soundButtonWidth;
-  const buttonY = margin + hudHeight / 2;
+  // Tall windows are too narrow for text beside the buttons, so the supporting line gets its own row below.
+  const buttonY = wide ? margin + hudHeight / 2 : margin + sizes.smallButtonHeight / 2;
+  const soundEndingAt = (end: number): SoundButtonLayout => ({
+    button: { x: end - sizes.soundButtonWidth / 2, y: buttonY },
+    menu: {
+      // Lined up with the button's right edge, unless that would run off a narrow screen.
+      x: Math.max(margin, end - sizes.soundMenuWidth),
+      y: buttonY + sizes.smallButtonHeight / 2 + spacing.soundMenuPadding,
+      width: sizes.soundMenuWidth,
+      height: sizes.soundMenuRowHeight * 2 + spacing.soundMenuPadding * 2,
+    },
+  });
+  const centredWidth = hudInner.width - (Math.max(logoWidth, buttonsWidth) + spacing.margin) * 2;
   const hud: HudLayout = {
     ...hudInner,
-    text: wide
-      ? { x: width / 2, align: 0.5, width: hudInner.width - (Math.max(logoWidth, buttonsWidth) + spacing.margin) * 2 }
-      : { x: margin, align: 0, width: hudInner.width - buttonsWidth - spacing.buttonGap },
-    lines: [margin + hudHeight * 0.34, margin + hudHeight * 0.8],
+    text: wide ? { x: width / 2, align: 0.5 } : { x: margin, align: 0 },
+    lines: wide
+      ? [
+          { y: margin + hudHeight * 0.34, width: centredWidth },
+          { y: margin + hudHeight * 0.8, width: centredWidth },
+        ]
+      : [
+          { y: buttonY, width: hudInner.width - buttonsWidth - spacing.buttonGap },
+          { y: margin + hudHeight * 0.8, width: hudInner.width },
+        ],
     button: { x: right - sizes.smallButtonWidth / 2, y: buttonY },
-    sound: { x: right - buttonsWidth + sizes.soundButtonWidth / 2, y: buttonY },
-    soundAlone: { x: right - sizes.soundButtonWidth / 2, y: buttonY },
+    sound: soundEndingAt(right - sizes.smallButtonWidth - spacing.buttonGap),
+    soundAlone: soundEndingAt(right),
     logo: wide ? { x: margin, y: margin, width: logoWidth, height: hudHeight } : null,
   };
 

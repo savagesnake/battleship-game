@@ -108,6 +108,7 @@ export const pirateTheme = {
     leaveSetupBody: 'Yer anchored ships will be lost.',
     stay: 'Stay',
     leave: 'Leave',
+    soundLabels: { music: 'Shanties', effects: 'Cannon & clatter' },
   },
   sounds: pirateSounds,
   assets: {
