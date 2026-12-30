@@ -71,11 +71,28 @@ describe.each(shapes)('battle layout (%s)', (shape) => {
   it('keeps the buttons and text inside the top bar, clear of each other', () => {
     const { hud } = layout;
     const button = centred({ ...hud.button, width: tokens.sizes.smallButtonWidth, height: tokens.sizes.smallButtonHeight });
-    const text = { x: hud.text.x - hud.text.width * hud.text.align, y: hud.y, width: hud.text.width, height: hud.height };
-    expect(button.x + button.width).toBeLessThanOrEqual(hud.x + hud.width);
-    expectNoOverlap([button, soundButton(hud.sound), text, ...(hud.logo ? [hud.logo] : [])]);
-    expect(hud.lines[1]).toBeGreaterThan(hud.lines[0]);
-    expect(hud.lines[1]).toBeLessThan(hud.y + hud.height);
+    const [headline, detail] = hud.lines;
+    // About as tall as each line's text.
+    const line = ({ y, width }: typeof headline, height: number): Rect => ({ x: hud.text.x - width * hud.text.align, y: y - height / 2, width, height });
+    const boxes = [button, soundButton(hud.sound.button), line(headline, 28), line(detail, 18), ...(hud.logo ? [hud.logo] : [])];
+    expectNoOverlap(boxes);
+    for (const box of boxes) {
+      expect(box.x).toBeGreaterThanOrEqual(hud.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(hud.x + hud.width);
+    }
+    expect(detail.y).toBeGreaterThan(headline.y);
+    expect(detail.y).toBeLessThan(hud.y + hud.height);
+  });
+
+  it('opens the sound menu on screen, just under its button', () => {
+    for (const { button, menu } of [layout.hud.sound, layout.hud.soundAlone]) {
+      const box = soundButton(button);
+      expectInside(menu, layout.width, layout.height);
+      expectNoOverlap([box, menu]);
+      expect(menu.y - (box.y + box.height)).toBeLessThanOrEqual(tokens.spacing.buttonGap);
+      expect(menu.x).toBeLessThanOrEqual(box.x);
+      expect(menu.x + menu.width).toBeGreaterThanOrEqual(box.x + box.width);
+    }
   });
 
   it('reflows when the cell size changes', () => {
@@ -160,8 +177,9 @@ describe.each(shapes)('menu layout (%s)', (shape) => {
   });
 
   it('keeps the speaker button clear of the menu', () => {
-    expectInside(soundButton(base.hud.soundAlone), base.width, base.height);
-    expectNoOverlap([soundButton(base.hud.soundAlone), m.column]);
+    const button = soundButton(base.hud.soundAlone.button);
+    expectInside(button, base.width, base.height);
+    expectNoOverlap([button, m.column]);
   });
 
   it('puts the theme heading between Play and the cards', () => {
@@ -177,7 +195,7 @@ describe.each(shapes)('results layout (%s)', (shape) => {
 
   it('keeps the speaker button clear of the title and panel', () => {
     const title = centred({ ...r.title, height: 60 });
-    expectNoOverlap([soundButton(base.hud.soundAlone), title, r.panel]);
+    expectNoOverlap([soundButton(base.hud.soundAlone.button), title, r.panel]);
   });
 
   it('keeps the title above the panel and the rows above the buttons', () => {

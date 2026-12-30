@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { startMusic, stopMusic } from '../audio/music';
 import { playSound } from '../audio/playSound';
 import { chooseShot } from '../game/ai';
 import { shotStatus } from '../game/announce';
@@ -92,12 +91,8 @@ export class BattleScene extends Phaser.Scene {
 
     this.refresh();
     // After a resize mid-turn, pick up where the game was.
-    if (this.state.winner) {
-      this.finishGame();
-      return;
-    }
-    startMusic(this);
-    if (this.state.turn === COMPUTER) {
+    if (this.state.winner) this.finishGame();
+    else if (this.state.turn === COMPUTER) {
       this.busy = true;
       this.scheduleComputer();
     }
@@ -259,7 +254,6 @@ export class BattleScene extends Phaser.Scene {
   private finishGame(): void {
     const state = this.state;
     if (!state?.winner || !state.endReason) return;
-    stopMusic(this);
     const result: GameOver = {
       mode: state.mode,
       winner: state.winner,

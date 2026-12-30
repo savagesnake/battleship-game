@@ -1,4 +1,5 @@
 import type { ThemeSounds } from '../audio/sounds';
+import type { SoundKind } from '../audio/soundSettings';
 import type { AnnounceText } from '../game/announce';
 import type { PlacementError } from '../game/placement';
 import type { ShipName } from '../schemas/ship';
@@ -107,6 +108,8 @@ export interface ThemeText extends AnnounceText {
   leaveSetupBody: string;
   stay: string;
   leave: string;
+  /** Rows of the sound menu. */
+  soundLabels: Readonly<Record<SoundKind, string>>;
 }
 
 /**

@@ -52,11 +52,11 @@ src/
   game/            # pure game logic — NO Phaser imports
   schemas/         # Zod schemas + inferred types
   scenes/          # Phaser scenes (Boot, Menu, Placement, Battle, GameOver)
-  audio/           # sound effects and battle music: recipe types, Web Audio generator, playSound(), mute
+  audio/           # sound effects and music: recipe types, Web Audio generator, playSound(), on/off settings
   view/            # everything that draws: layout, boards (GridView), water shader, effects, buttons
 tests/             # or co-located *.test.ts next to the code
 public/themes/     # per-theme sprite art + README.md art brief
-public/music/      # battle song, the same in every theme
+public/music/      # background song, the same in every theme
 public/brand/      # art shared by every theme (game logo) + README.md
 ```
 

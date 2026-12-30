@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { dipMusic } from '../audio/music';
 import { playSound } from '../audio/playSound';
 import { formatAccuracy, type PlayerStats } from '../game/stats';
 import { GameOverSchema, type GameOver } from '../schemas/gameOver';
@@ -79,6 +80,7 @@ export class GameOverScene extends Phaser.Scene {
     drawButton(this, { ...menu, label: text.mainMenu, onClick: () => goTo(this, 'Menu') });
 
     if (this.animateIn) {
+      dipMusic();
       playSound(this, won ? 'win' : 'lose');
       const scale = title.scale;
       this.tweens.add({ targets: title, scale: { from: scale * 1.5, to: scale }, alpha: { from: 0, to: 1 }, duration: tokens.timings.enterMs, ease: 'Cubic.out' });

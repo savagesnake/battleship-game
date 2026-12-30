@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { preloadMusic } from '../audio/music';
 import { playSound } from '../audio/playSound';
 import type { SoundName } from '../audio/sounds';
 import { oceanBoard, startingView } from '../game/boardCells';
@@ -74,7 +73,6 @@ export class PlacementScene extends Phaser.Scene {
 
   create(): void {
     openScene(this, 'dim', { instant: !this.animateIn });
-    preloadMusic(this);
     const { text } = activeTheme();
     const { grid, pickerRows, buttons } = layouts().placement;
 

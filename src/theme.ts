@@ -17,6 +17,11 @@ export const tokens = {
     smallButtonHeight: 36,
     smallButtonWidth: 128,
     soundButtonWidth: 40,
+    /** Dropdown under the sound button. */
+    soundMenuWidth: 250,
+    soundMenuRowHeight: 48,
+    switchWidth: 44,
+    switchHeight: 24,
 
     pickerRowHeight: 78,
     pickerRowHeightTall: 52,
@@ -66,6 +71,7 @@ export const tokens = {
     logoHeight: 250,
     themeLabelHeight: 40,
     panelPadding: 28,
+    soundMenuPadding: 8,
   },
   depths: {
     scrim: -10,
@@ -118,7 +124,14 @@ export const tokens = {
       win: 0.2,
       lose: 0.2,
     },
-    /** Battle music sits under all of the above. The song is mastered loud, so this is low. */
-    music: { volume: 0.09, fadeInMs: 2000, fadeOutMs: 1500 },
+    /** Music sits under all of the above. The song is mastered loud, so this is low. */
+    music: {
+      volume: 0.09,
+      fadeInMs: 2000,
+      /** Fade when the player turns the music off or on. */
+      toggleMs: 300,
+      /** Quieter spell that lets the win or lose tune through. */
+      dip: { volume: 0.02, fadeMs: 300, holdMs: 3200, returnMs: 1500 },
+    },
   },
 } as const;

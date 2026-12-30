@@ -1,83 +1,76 @@
 import Phaser from 'phaser';
 import { tokens } from '../theme';
-import { BATTLE_SONG } from '../themes/assets';
+import { SONG } from '../themes/assets';
+import { onSoundSettings, soundSettings } from './soundSettings';
 
 interface Playing {
-  /** Set once the song has loaded and is sounding. */
-  output: { source: AudioBufferSourceNode; level: GainNode } | null;
+  /** Fades and dips. */
+  level: GainNode;
+  /** The player's music on/off choice, kept apart so it can't get mixed up with a dip. */
+  toggle: GainNode;
 }
 
+// The song outlives every scene, so its state lives here.
+let requested = false;
 let playing: Playing | null = null;
 
-let song: Promise<AudioBuffer> | null = null;
-
-/** Downloads and decodes the song once. A failed load is forgotten, so the next request tries again. */
-function loadSong(context: AudioContext): Promise<AudioBuffer> {
-  song ??= fetchSong(context).catch((error: unknown) => {
-    song = null;
-    throw error;
-  });
-  return song;
+/** Glides from wherever the level is now; safe to call while an earlier glide is still under way. */
+function glide(param: AudioParam, to: number, start: number, ms: number): void {
+  // A third of the time as the constant covers 95% of the distance in `ms`.
+  param.setTargetAtTime(to, start, ms / 3000);
 }
 
 async function fetchSong(context: AudioContext): Promise<AudioBuffer> {
-  const response = await fetch(BATTLE_SONG.path);
-  if (!response.ok) throw new Error(`${BATTLE_SONG.path}: ${response.status}`);
+  const response = await fetch(SONG.path);
+  if (!response.ok) throw new Error(`${SONG.path}: ${response.status}`);
   return context.decodeAudioData(await response.arrayBuffer());
 }
 
-function warnMissing(error: unknown): void {
-  console.warn('Battle music not available', error);
-}
-
-/** Starts loading the song ahead of the battle, so it's usually ready when the battle starts. */
-export function preloadMusic(scene: Phaser.Scene): void {
-  const manager = scene.sound;
-  if (manager instanceof Phaser.Sound.WebAudioSoundManager) loadSong(manager.context).catch(warnMissing);
-}
-
 /**
- * Fades in the battle music (SPEC §8.3). Does nothing if it's already playing, so rebuilding the screen
- * for a new window size doesn't restart it. Mute is handled by Phaser's sound manager further down the
- * line: muted music keeps its place.
+ * Loads the song and loops it from then on, across every screen (SPEC §8.3). Does nothing once it has
+ * started. Until the player's first click the browser keeps the audio clock stopped, so the song waits.
  */
 export function startMusic(scene: Phaser.Scene): void {
   const manager = scene.sound;
-  if (playing || !(manager instanceof Phaser.Sound.WebAudioSoundManager)) return;
+  if (requested || !(manager instanceof Phaser.Sound.WebAudioSoundManager)) return;
+  requested = true;
   const { context, destination } = manager;
-  const current: Playing = { output: null };
-  playing = current;
-  loadSong(context)
+  fetchSong(context)
     .then((buffer) => {
-      // The game may have ended while the song was loading.
-      if (playing !== current) return;
       const { volume, fadeInMs } = tokens.audio.music;
       const level = context.createGain();
       level.gain.setValueAtTime(0, context.currentTime);
-      level.gain.linearRampToValueAtTime(volume, context.currentTime + fadeInMs / 1000);
-      level.connect(destination);
+      glide(level.gain, volume, context.currentTime, fadeInMs);
+      const toggle = context.createGain();
+      toggle.gain.value = soundSettings().music ? 1 : 0;
       const source = context.createBufferSource();
       source.buffer = buffer;
       source.loop = true;
-      source.connect(level);
+      source.connect(level).connect(toggle).connect(destination);
       source.start();
-      current.output = { source, level };
+      playing = { level, toggle };
     })
-    .catch(warnMissing);
+    .catch((error: unknown) => {
+      // Forget the failed attempt, so the next visit to the menu tries again.
+      requested = false;
+      console.warn('Music not available', error);
+    });
 }
 
-/** Fades the music out. Safe to call when nothing is playing. */
-export function stopMusic(scene: Phaser.Scene): void {
-  const output = playing?.output;
-  playing = null;
-  const manager = scene.sound;
-  if (!output || !(manager instanceof Phaser.Sound.WebAudioSoundManager)) return;
-  const { source, level } = output;
-  const now = manager.context.currentTime;
-  const end = now + tokens.audio.music.fadeOutMs / 1000;
-  const from = level.gain.value;
-  level.gain.cancelScheduledValues(now);
-  level.gain.setValueAtTime(from, now);
-  level.gain.linearRampToValueAtTime(0, end);
-  source.stop(end);
+/** Turns the music down for a moment so the win or lose tune is heard, then brings it back. With effects off there's no tune. */
+export function dipMusic(): void {
+  if (!playing || !soundSettings().effects) return;
+  const { level } = playing;
+  const { gain } = level;
+  const { volume, dip } = tokens.audio.music;
+  const now = level.context.currentTime;
+  glide(gain, dip.volume, now, dip.fadeMs);
+  glide(gain, volume, now + dip.holdMs / 1000, dip.returnMs);
 }
+
+/** Silences or restores the song, which keeps its place meanwhile. */
+onSoundSettings(({ music }) => {
+  if (!playing) return;
+  const { toggle } = playing;
+  glide(toggle.gain, music ? 1 : 0, toggle.context.currentTime, tokens.audio.music.toggleMs);
+});

@@ -30,15 +30,16 @@ export function createHud(scene: Phaser.Scene, button: { label: string; onClick:
     logo.setDisplaySize(size.width, size.height);
   }
 
+  const [headlineAt, detailAt] = hud.lines;
   const origin = [hud.text.align, 0.5] as const;
-  const headline = drawText(scene, hud.text.x, hud.lines[0], '', { size: 'headlineSize', strong: true, origin, shadow: true });
-  const detail = drawText(scene, hud.text.x, hud.lines[1], '', { size: 'bodySize', origin, color: colors.textMuted, shadow: true });
+  const headline = drawText(scene, hud.text.x, headlineAt.y, '', { size: 'headlineSize', strong: true, origin, shadow: true });
+  const detail = drawText(scene, hud.text.x, detailAt.y, '', { size: 'bodySize', origin, color: colors.textMuted, shadow: true });
 
   const toneColor = (tone: HudTone, normal: string) =>
     ({ normal, active: colors.accentText, danger: colors.textDanger })[tone];
-  const swap = (text: Phaser.GameObjects.Text, value: string, color: string) => {
+  const swap = (text: Phaser.GameObjects.Text, value: string, width: number, color: string) => {
     const changed = text.text !== value;
-    setText(text, value, hud.text.width);
+    setText(text, value, width);
     text.setColor(color);
     if (!changed) return;
     scene.tweens.killTweensOf(text);
@@ -50,7 +51,7 @@ export function createHud(scene: Phaser.Scene, button: { label: string; onClick:
   drawSoundButton(scene, hud.sound);
   return {
     button: view,
-    setHeadline: (value, tone = 'normal') => swap(headline, themeCaps(value), toneColor(tone, colors.text)),
-    setDetail: (value, tone = 'normal') => swap(detail, value, toneColor(tone, colors.textMuted)),
+    setHeadline: (value, tone = 'normal') => swap(headline, themeCaps(value), headlineAt.width, toneColor(tone, colors.text)),
+    setDetail: (value, tone = 'normal') => swap(detail, value, detailAt.width, toneColor(tone, colors.textMuted)),
   };
 }
